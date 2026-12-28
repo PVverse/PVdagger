@@ -249,7 +249,7 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     Re [label = 'Re', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
     Event2 -> 'Event2*' [label = '+', color = blue, style = dashed]
     'Event2*' -> Re [label = '+', color = blue, style = dashed]}
-    Rd [label = 'Re', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
+    Rd [label = 'Rd', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
     '", exposure_name, "*' -> Rd [label = '+', color = black, style = dashed]
     ", exposure_name, " -> Event2 [label = '+', color = blue, style = dashed]
     '", outcome_name, "*' -> Re [label = '+', color = blue, style = dashed]")
