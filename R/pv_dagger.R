@@ -38,6 +38,16 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
                        rankdir = "LR",
                        scenario = "inquiry") {
   scenario <- match.arg(scenario, c("inquiry", "causal", "non-causal"))
+  exposure_name <- escape_quotes(exposure_name)
+  outcome_name <- escape_quotes(outcome_name)
+  label_inquiry <- escape_quotes(label_inquiry)
+  confounder_path <- escape_quotes(confounder_path)
+  surrogate_confounder <- escape_quotes(surrogate_confounder)
+  collider_path <- escape_quotes(collider_path)
+  notoriety_bias <- escape_quotes(notoriety_bias)
+  drug_competition_bias <- escape_quotes(drug_competition_bias)
+  event_competition_bias <- escape_quotes(event_competition_bias)
+  background_dilution <- escape_quotes(background_dilution)
   dag <- paste0(
     "strict digraph DAG {
 
@@ -339,4 +349,15 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
   )
   dag <- paste0(dag, "}")
   grViz(dag)
+}
+
+# Graphviz shows these HTML entities as the original characters
+escape_quotes <- function(x) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  if (is.list(x)) {
+    return(lapply(x, escape_quotes))
+  }
+  gsub("\"", "&quot;", gsub("'", "&#39;", x))
 }

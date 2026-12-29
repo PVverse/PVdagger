@@ -30,3 +30,16 @@ test_that("names with spaces or hyphens stay single nodes", {
   expect_false(grepl("Drug|COVID|Age|medication|Birth|Hospital|Follow|Media", unquoted))
   expect_match(diagram, "['\"]Drug A['\"] -> ['\"]COVID-19['\"]")
 })
+
+test_that("apostrophes and quotes in names and labels are escaped", {
+  diagram <- create_dag("Drug \"A\"", "Crohn's disease",
+    label_inquiry = "Crohn's",
+    confounder_path = list(nodes = "Parent's age", signs = c("+", "+"), label = "Confounder's path")
+  )$x$diagram
+
+  expect_match(diagram, "Drug &quot;A&quot;", fixed = TRUE)
+  for (text in c("Crohn&#39;s disease", "Parent&#39;s age", "Confounder&#39;s path")) {
+    expect_match(diagram, text, fixed = TRUE)
+  }
+  expect_false(grepl("['\"]s", diagram))
+})
