@@ -37,6 +37,17 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
                        additional_rows = "",
                        rankdir = "LR",
                        scenario = "inquiry") {
+  scenario <- match.arg(scenario, c("inquiry", "causal", "non-causal"))
+  exposure_name <- escape_quotes(exposure_name)
+  outcome_name <- escape_quotes(outcome_name)
+  label_inquiry <- escape_quotes(label_inquiry)
+  confounder_path <- escape_quotes(confounder_path)
+  surrogate_confounder <- escape_quotes(surrogate_confounder)
+  collider_path <- escape_quotes(collider_path)
+  notoriety_bias <- escape_quotes(notoriety_bias)
+  drug_competition_bias <- escape_quotes(drug_competition_bias)
+  event_competition_bias <- escape_quotes(event_competition_bias)
+  background_dilution <- escape_quotes(background_dilution)
   dag <- paste0(
     "strict digraph DAG {
 
@@ -45,7 +56,7 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
       newrank=true
 
       ", ifelse(!is.null(notoriety_bias),
-      paste0("Rd ", notoriety_bias, " Re"),
+      paste0("Rd '", notoriety_bias, "' Re"),
       ifelse(!is.null(drug_competition_bias) | !is.null(event_competition_bias) | !is.null(background_dilution),
         paste0("Rd Re"),
         ""
@@ -57,11 +68,11 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
       color=lemonchiffon1;
       label= '", label_inquiry, "';
     # Nodes
-    ", exposure_name, " [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=brown]
-    ", outcome_name, " [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=brown]
+    '", exposure_name, "' [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=brown]
+    '", outcome_name, "' [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=brown]
 
     # Edge between exposure and outcome
-    ", exposure_name, " -> ", outcome_name, " [label = ",
+    '", exposure_name, "' -> '", outcome_name, "' [label = ",
     ifelse(scenario == "inquiry", "'?'", "''"),
     ", color = ", ifelse(scenario == "inquiry", "lightgrey", ifelse(scenario == "causal", "black", "invis")), "]"
   )
@@ -69,14 +80,14 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
   if (add_measurements) {
     dag <- paste0(dag, "
       '", exposure_name, "*' [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=orange]
-      ", exposure_name, " -> '", exposure_name, "*' [label = '+', color = black]
+      '", exposure_name, "' -> '", exposure_name, "*' [label = '+', color = black]
       '", outcome_name, "*' [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=orange]
-      ", outcome_name, " -> '", outcome_name, "*' [label = '+', color = black]")
+      '", outcome_name, "' -> '", outcome_name, "*' [label = '+', color = black]")
     if (!is.na(ascertainment_drug)) {
       dag <- paste0(
         dag, "
       ascertainment [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=orange]
-              ", exposure_name, " -> ascertainment [label = '", ascertainment_drug, "', color = ", ifelse(ascertainment_drug == "+", "red",
+              '", exposure_name, "' -> ascertainment [label = '", ascertainment_drug, "', color = ", ifelse(ascertainment_drug == "+", "red",
           ifelse(ascertainment_drug == "-", "blue", "black")
         ), "]",
         "
@@ -88,7 +99,7 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     if (!is.na(ascertainment_event)) {
       dag <- paste0(dag, "
       ascertainment [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=orange]
-              ", outcome_name, " -> ascertainment [label = '", ascertainment_event, "', color = ", ifelse(ascertainment_event == "+", "red",
+              '", outcome_name, "' -> ascertainment [label = '", ascertainment_event, "', color = ", ifelse(ascertainment_event == "+", "red",
         ifelse(ascertainment_event == "-", "blue", "black")
       ), "]", "
                     ascertainment -> '", exposure_name, "*' [label = '", ascertainment_event, "', color = ", ifelse(ascertainment_event == "+", "red",
@@ -112,12 +123,12 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     for (i in 1:length(confounder_path$nodes)) {
       dag <- paste0(
         dag, "
-      ", confounder_path$nodes[i], " [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=brown]"
+      '", confounder_path$nodes[i], "' [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=brown]"
       )
       if (i > 1) {
         dag <- paste0(
           dag, "
-        ", confounder_path$nodes[i - 1], " -> ", confounder_path$nodes[i], " [label = '", confounder_path$signs[i], "', color = ", path_color,
+        '", confounder_path$nodes[i - 1], "' -> '", confounder_path$nodes[i], "' [label = '", confounder_path$signs[i], "', color = ", path_color,
           if (!is.null(confounder_path$direction[i]) && !is.na(confounder_path$direction[i])) {
             if (confounder_path$direction[i] == "back") {
               ", dir = back"
@@ -130,8 +141,8 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     # Add surrogate variable if provided
     if (!is.null(surrogate_confounder)) {
       dag <- paste0(dag, "
-     ", surrogate_confounder$surrogate, " [shape = ellipse, style = filled, fillcolor = white, penwidth=3, color= peru]
-    ", surrogate_confounder$root, " -> ", surrogate_confounder$surrogate, " [label = '+', color = black]")
+     '", surrogate_confounder$surrogate, "' [shape = ellipse, style = filled, fillcolor = white, penwidth=3, color= peru]
+    '", surrogate_confounder$root, "' -> '", surrogate_confounder$surrogate, "' [label = '+', color = black]")
     }
     if (add_measurements) {
       m_nodes <- c(confounder_path$nodes, if (!is.null(surrogate_confounder)) {
@@ -142,13 +153,13 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
         m_node <- paste0("'", m_nodes[[n]], "*'")
         string <- paste0(string, "
           ", m_node, " [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=orange]
-          ", m_nodes[[n]], " -> ", m_node, " [label = '+', color = black]")
+          '", m_nodes[[n]], "' -> ", m_node, " [label = '+', color = black]")
       }
       dag <- paste0(dag, string)
     }
     dag <- paste0(dag, "}
-    ", confounder_path$nodes[1], " -> ", exposure_name, " [label = '", confounder_path$signs[1], "', color = ", path_color, "]
-    ", confounder_path$nodes[i], " -> ", outcome_name, " [label = '", confounder_path$signs[i + 1], "', color = ", path_color, "]")
+    '", confounder_path$nodes[1], "' -> '", exposure_name, "' [label = '", confounder_path$signs[1], "', color = ", path_color, "]
+    '", confounder_path$nodes[i], "' -> '", outcome_name, "' [label = '", confounder_path$signs[i + 1], "', color = ", path_color, "]")
   }
 
 
@@ -163,10 +174,10 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
           label= '", collider_path$label, "';")
     for (i in seq_along(collider_path$nodes)) {
       dag <- paste0(dag, "
-      ", collider_path$nodes[i], " [shape = square, style = filled, fillcolor = white, penwidth=3,color=brown]")
+      '", collider_path$nodes[i], "' [shape = square, style = filled, fillcolor = white, penwidth=3,color=brown]")
       if (i > 1) {
         dag <- paste0(dag, "
-        ", collider_path$nodes[i - 1], " -> ", collider_path$nodes[i], " [label = '", collider_path$signs[i], "', color = ", path_color, "]")
+        '", collider_path$nodes[i - 1], "' -> '", collider_path$nodes[i], "' [label = '", collider_path$signs[i], "', color = ", path_color, "]")
       }
     }
     if (add_measurements) {
@@ -176,14 +187,14 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
         m_node <- paste0("'", m_nodes[[n]], "*'")
         string <- paste0(string, "
           ", m_node, " [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=orange]
-          ", m_nodes[[n]], " -> ", m_node, " [label = '+', color = black]")
+          '", m_nodes[[n]], "' -> ", m_node, " [label = '+', color = black]")
       }
       dag <- paste0(dag, string)
     }
     # Connect the last collider node to the outcome
     dag <- paste0(dag, "}
-    ", exposure_name, " -> '", collider_path$nodes[1], "' [label = '", collider_path$signs[i], "', color = ", path_color, "]
-    ", outcome_name, " -> '", collider_path$nodes[i], "' [label = '", collider_path$signs[i + 1], "', color = ", path_color, "]")
+    '", exposure_name, "' -> '", collider_path$nodes[1], "' [label = '", collider_path$signs[1], "', color = ", path_color, "]
+    '", outcome_name, "' -> '", collider_path$nodes[i], "' [label = '", collider_path$signs[i + 1], "', color = ", path_color, "]")
   }
 
   # Add reporting if true
@@ -214,7 +225,7 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     Re [label = 'Re', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
     '", outcome_name, "*' -> Re [label = '+', color = black, style = dashed]
     '", exposure_name, "*' -> Rd [label = '+', color = blue, style = dashed]
-    Drug2 -> ", outcome_name, " [label = '+', color = blue, style = dashed]
+    Drug2 -> '", outcome_name, "' [label = '+', color = blue, style = dashed]
 ")
   }
 
@@ -225,10 +236,10 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
           style=bold;
           color=lightgrey;")
     dag <- paste0(dag, "
-    ", notoriety_bias, " [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=pink]
+    '", notoriety_bias, "' [shape = ellipse, style = filled, fillcolor = white, penwidth=3,color=pink]
     }
-    '", exposure_name, "*' -> ", notoriety_bias, " [label = '+', color = crimson, constraint=false, style = dashed,dir = back]
-    '", outcome_name, "*' -> ", notoriety_bias, " [label = '+', color = crimson, constraint=false, style = dashed,dir = back]
+    '", exposure_name, "*' -> '", notoriety_bias, "' [label = '+', color = crimson, constraint=false, style = dashed,dir = back]
+    '", outcome_name, "*' -> '", notoriety_bias, "' [label = '+', color = crimson, constraint=false, style = dashed,dir = back]
     Rd [label = 'Rd', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
     Re [label = 'Re', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
     '", outcome_name, "*' -> Re [label = '+', color = black, style = dashed]
@@ -249,9 +260,9 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     Re [label = 'Re', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
     Event2 -> 'Event2*' [label = '+', color = blue, style = dashed]
     'Event2*' -> Re [label = '+', color = blue, style = dashed]}
-    Rd [label = 'Re', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
+    Rd [label = 'Rd', shape = square, style = filled, fillcolor = white, penwidth=3,color=pink]
     '", exposure_name, "*' -> Rd [label = '+', color = black, style = dashed]
-    ", exposure_name, " -> Event2 [label = '+', color = blue, style = dashed]
+    '", exposure_name, "' -> Event2 [label = '+', color = blue, style = dashed]
     '", outcome_name, "*' -> Re [label = '+', color = blue, style = dashed]")
   }
 
@@ -284,27 +295,27 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     dag,
     if (!is.null(confounder_path)) {
       paste0("
-    { rank = same; ", paste0(c(confounder_path$nodes, if (!is.null(surrogate_confounder)) {
+    { rank = same; ", paste0("'", c(confounder_path$nodes, if (!is.null(surrogate_confounder)) {
         surrogate_confounder$surrogate
-      }), collapse = "; "), " }")
+      }), "'", collapse = "; "), " }")
     }, "
-    { rank = same; ", exposure_name, " ", if (!is.null(drug_competition_bias)) {
+    { rank = same; '", exposure_name, "' ", if (!is.null(drug_competition_bias)) {
       "; Drug2"
     }, if (!is.null(background_dilution)) {
       "; Drug3"
     }, " }
-    { rank = same; ", outcome_name, " ", if (!is.null(event_competition_bias)) {
+    { rank = same; '", outcome_name, "' ", if (!is.null(event_competition_bias)) {
       "; Event2"
     }, if (!is.null(background_dilution)) {
       "; Event3"
     }, " }",
     if (!is.null(collider_path)) {
       paste0("
-    { rank = same; ", paste0(collider_path$nodes, collapse = "; "), " }")
+    { rank = same; ", paste0("'", collider_path$nodes, "'", collapse = "; "), " }")
     },
     if (!is.null(notoriety_bias)) {
       paste0("
-    { rank = same; ",notoriety_bias, " }")
+    { rank = same; '", notoriety_bias, "' }")
     },
     if (add_measurements) {
       paste0(
@@ -338,4 +349,15 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
   )
   dag <- paste0(dag, "}")
   grViz(dag)
+}
+
+# Graphviz shows these HTML entities as the original characters
+escape_quotes <- function(x) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  if (is.list(x)) {
+    return(lapply(x, escape_quotes))
+  }
+  gsub("\"", "&quot;", gsub("'", "&#39;", x))
 }
