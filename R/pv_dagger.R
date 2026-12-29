@@ -182,7 +182,7 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
     }
     # Connect the last collider node to the outcome
     dag <- paste0(dag, "}
-    ", exposure_name, " -> '", collider_path$nodes[1], "' [label = '", collider_path$signs[i], "', color = ", path_color, "]
+    ", exposure_name, " -> '", collider_path$nodes[1], "' [label = '", collider_path$signs[1], "', color = ", path_color, "]
     ", outcome_name, " -> '", collider_path$nodes[i], "' [label = '", collider_path$signs[i + 1], "', color = ", path_color, "]")
   }
 
