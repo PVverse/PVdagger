@@ -43,3 +43,13 @@ test_that("apostrophes and quotes in names and labels are escaped", {
   }
   expect_false(grepl("['\"]s", diagram))
 })
+
+test_that("collider chain puts each sign on its own edge", {
+  diagram <- create_dag("D", "E",
+    collider_path = list(nodes = c("F", "G"), signs = c("+", "-", "+"), label = "")
+  )$x$diagram
+
+  expect_match(diagram, "['\"]D['\"] -> ['\"]F['\"] \\[label = ['\"]\\+['\"]")
+  expect_match(diagram, "['\"]F['\"] -> ['\"]G['\"] \\[label = ['\"]-['\"]")
+  expect_match(diagram, "['\"]E['\"] -> ['\"]G['\"] \\[label = ['\"]\\+['\"]")
+})
