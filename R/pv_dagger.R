@@ -37,6 +37,7 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
                        additional_rows = "",
                        rankdir = "LR",
                        scenario = "inquiry") {
+  scenario <- match.arg(scenario, c("inquiry", "causal", "non-causal"))
   dag <- paste0(
     "strict digraph DAG {
 
