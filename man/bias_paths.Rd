@@ -15,7 +15,8 @@ including those only open in strict d-separation.}
 }
 \value{
 A data frame with one row per path, from the shortest, and its \code{bias}:
-"positive", "negative" or "unclear".
+"positive", "negative" or "unclear". If the analysis conditions on a record
+that does not remove the bias, the \code{note} says why (see \code{\link[=restrict_to]{restrict_to()}}).
 }
 \description{
 Finds the paths that create an association between the measured drug and the

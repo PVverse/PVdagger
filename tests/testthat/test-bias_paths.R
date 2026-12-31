@@ -30,7 +30,8 @@ test_that("paths are written out, with their direction", {
       "Drug A* <- Drug A <- Age -> Bleeding -> Bleeding*",
       "Drug A* <- Drug A <- Sex -> Bleeding -> Bleeding*"
     ),
-    bias = c("negative", "unclear")
+    bias = c("negative", "unclear"),
+    note = ""
   ))
 })
 

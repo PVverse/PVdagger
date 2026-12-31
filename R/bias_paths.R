@@ -25,7 +25,8 @@
 #'   including those only open in strict d-separation.
 #'
 #' @return A data frame with one row per path, from the shortest, and its `bias`:
-#'   "positive", "negative" or "unclear".
+#'   "positive", "negative" or "unclear". If the analysis conditions on a record
+#'   that does not remove the bias, the `note` says why (see [restrict_to()]).
 #' @export
 #'
 #' @examples
@@ -43,7 +44,8 @@ bias_paths <- function(dag, all = FALSE) {
   }
   data.frame(
     path = vapply(paths, path_text, character(1), dag = dag),
-    bias = vapply(paths, path_direction, character(1), dag = dag)
+    bias = vapply(paths, path_direction, character(1), dag = dag),
+    note = vapply(paths, path_note, character(1), dag = dag)
   )
 }
 
@@ -127,6 +129,24 @@ path_direction <- function(dag, path) {
     return("unclear")
   }
   if ((sum(signs == "-") + sum(either) + sum(excluded)) %% 2 == 0) "positive" else "negative"
+}
+
+# The variables on the path, other than colliders, with a record that is conditioned
+# on but does not tell whether they are present
+path_note <- function(dag, path) {
+  targets <- dag$edges$to[path]
+  colliders <- targets[duplicated(targets)]
+  measured <- paste0(setdiff(path_nodes(dag, path), c(core_names(dag), colliders)), "*")
+  records <- dag$nodes[dag$nodes$name %in% measured & dag$nodes$conditioned &
+    dag$nodes$method != "restrict" & dag$nodes$absence == "ambiguous", ]
+  if (nrow(records) == 0) {
+    return("")
+  }
+  paste0(
+    "may be amplified: the absence of ", records$name, " is ambiguous",
+    ifelse(records$method == "stratify", ", so use only the stratum that records it", ""),
+    collapse = "; "
+  )
 }
 
 # Whether a collider is open because it, or a consequence of it, is excluded. The

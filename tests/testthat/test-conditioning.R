@@ -44,3 +44,26 @@ test_that("only variables other than the drug and event can be conditioned on", 
   expect_error(exclude(dag, "D*"), "always in the DAG")
   expect_error(condition_on(dag, "Rd"), "always in the DAG")
 })
+
+test_that("bias_paths() notes when a record does not remove the bias", {
+  notes <- function(dag) bias_paths(dag)$note
+  dag <- pv_dag("D", "E") |>
+    add_confounder(c("Migraine", "Age"), drug = "+", event = "+") |>
+    add_measurement("Migraine")
+  ambiguous <- "may be amplified: the absence of Migraine* is ambiguous"
+  expect_equal(notes(dag), c("", ""))
+  expect_equal(notes(exclude(dag, "Migraine*")), c(ambiguous, ""))
+  expect_equal(
+    notes(stratify_by(dag, "Migraine*")),
+    c(paste0(ambiguous, ", so use only the stratum that records it"), "")
+  )
+  expect_equal(notes(restrict_to(dag, "Migraine*")), "")
+})
+
+test_that("colliders have no note about amplification", {
+  dag <- pv_dag("D", "E") |>
+    add_collider("F", drug = "+", event = "+", conditioned = FALSE) |>
+    add_measurement("F") |>
+    exclude("F*")
+  expect_equal(bias_paths(dag)$note, "")
+})
