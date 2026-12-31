@@ -1,0 +1,68 @@
+# Add variables and arrows to a DAG
+
+Add variables and arrows to a DAG
+
+## Usage
+
+``` r
+add_variable(
+  dag,
+  name,
+  role = c("construct", "measurement", "reporting"),
+  conditioned = FALSE,
+  group = ""
+)
+
+add_arrow(dag, from, to, sign = "")
+```
+
+## Arguments
+
+- dag:
+
+  A DAG created with
+  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+
+- name:
+
+  Character. The names of one or more new variables.
+
+- role:
+
+  Character. "construct" for a variable in the real world, "measurement"
+  for how it is recorded, or "reporting" for the reporting process.
+
+- conditioned:
+
+  Logical. Whether the variable is conditioned on. If so, it is drawn as
+  a square.
+
+- group:
+
+  Character. The title of a box to draw the variables in. By default
+  they are not in a box.
+
+- from, to:
+
+  Character. The variables that the arrows start from and point to. They
+  must already be in the DAG.
+
+- sign:
+
+  Character. "+" or "-" for the direction of the effect, "?" for an
+  effect in question, or "" for no sign.
+
+## Value
+
+The DAG with the new variables or arrows.
+
+## Examples
+
+``` r
+# M-bias: hospitalisation is conditioned on
+pv_dag("Drug A", "Bleeding", scenario = "non-causal") |>
+  add_variable(c("Frailty", "Genetics")) |>
+  add_variable("Hospitalised", conditioned = TRUE) |>
+  add_arrow("Frailty", c("Drug A", "Hospitalised"), sign = "+") |>
+  add_arrow("Genetics", c("Bleeding", "Hospitalised"), sign = "+")
+```

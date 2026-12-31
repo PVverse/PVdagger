@@ -19,6 +19,8 @@ Useful links:
 
 Authors:
 
+- Michele Fusaroli <michele.fusaroli@who-umc.org>
+
 - Joseph Mitchell
 
 - Annette Rudolph
