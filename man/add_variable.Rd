@@ -10,7 +10,8 @@ add_variable(
   name,
   role = c("construct", "measurement", "reporting"),
   conditioned = FALSE,
-  group = ""
+  group = "",
+  selected_when = c("either", "both")
 )
 
 add_arrow(dag, from, to, sign = "")
@@ -29,6 +30,10 @@ is drawn as a square.}
 
 \item{group}{Character. The title of a box to draw the variables in. By
 default they are not in a box.}
+
+\item{selected_when}{Character. For a collider that is conditioned on, whether
+"either" of its causes is enough to be selected, or "both" are needed. This
+sets the direction of the bias; see \code{\link[=add_collider]{add_collider()}}.}
 
 \item{from, to}{Character. The variables that the arrows start from and point
 to. They must already be in the DAG.}

@@ -1,0 +1,54 @@
+arrows <- function(dag, name) {
+  edges <- dag$edges[dag$edges$from %in% name | dag$edges$to %in% name, ]
+  paste(edges$from, edges$sign, edges$to)
+}
+
+test_that("a confounder points to the drug and to the event", {
+  dag <- pv_dag("D", "E") |> add_confounder("Age", drug = "+", event = "-")
+  expect_setequal(arrows(dag, "Age"), c("Age + D", "Age - E"))
+})
+
+test_that("a mediator lies between the drug and the event", {
+  dag <- pv_dag("D", "E") |> add_mediator("Platelets", drug = "-", event = "+")
+  expect_setequal(arrows(dag, "Platelets"), c("D - Platelets", "Platelets + E"))
+})
+
+test_that("several variables can be added and linked", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder(c("Age", "Indication"), drug = "+", event = c("+", "-")) |>
+    add_mediator("Platelets") |>
+    add_arrow("Age", "Platelets", sign = "-")
+  expect_setequal(arrows(dag, "Indication"), c("Indication + D", "Indication - E"))
+  expect_setequal(arrows(dag, "Age"), c("Age + D", "Age + E", "Age - Platelets"))
+})
+
+test_that("a collider is affected by the drug and the event, and conditioned on", {
+  dag <- pv_dag("D", "E") |> add_collider("Hospitalised", drug = "+", event = "-")
+  expect_setequal(arrows(dag, "Hospitalised"), c("D + Hospitalised", "E - Hospitalised"))
+  expect_true(dag$nodes$conditioned[dag$nodes$name == "Hospitalised"])
+
+  dag <- pv_dag("D", "E") |> add_collider("Hospitalised", conditioned = FALSE)
+  expect_false(dag$nodes$conditioned[dag$nodes$name == "Hospitalised"])
+})
+
+test_that("a collider records what leads to selection", {
+  dag <- pv_dag("D", "E") |>
+    add_collider("Hospitalised") |>
+    add_collider("Suspicion", selected_when = "both")
+  selected_when <- setNames(dag$nodes$selected_when, dag$nodes$name)
+  expect_equal(selected_when[["Hospitalised"]], "either")
+  expect_equal(selected_when[["Suspicion"]], "both")
+  expect_equal(selected_when[["Re"]], "either")
+  expect_error(add_collider(dag, "F", selected_when = "all"), "should be one of")
+})
+
+test_that("variables in the DAG can be conditioned on", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder(c("Age", "Indication")) |>
+    condition_on("Age")
+  conditioned <- setNames(dag$nodes$conditioned, dag$nodes$name)
+  expect_true(conditioned[["Age"]])
+  expect_false(conditioned[["Indication"]])
+  expect_match(plot(dag)$x$diagram, "\"Age\" [shape = square", fixed = TRUE)
+  expect_error(condition_on(dag, "Agee"), "Not in the DAG: Agee")
+})
