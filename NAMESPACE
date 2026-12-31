@@ -3,6 +3,8 @@
 S3method(plot,pv_dag)
 S3method(print,pv_dag)
 export(add_arrow)
+export(add_confounder)
+export(add_mediator)
 export(add_variable)
 export(create_dag)
 export(pv_dag)
