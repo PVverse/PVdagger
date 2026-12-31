@@ -1,0 +1,94 @@
+# Restrict to, exclude or stratify by what is recorded
+
+Three ways to condition on a measurement, such as "Migraine\*":
+
+- `restrict_to()` keeps only the reports that record it.
+
+- `exclude()` removes the reports that record it.
+
+- `stratify_by()` analyses the reports with and without it separately,
+  or adjusts for it, for example in a regression with an interaction.
+
+## Usage
+
+``` r
+restrict_to(dag, name)
+
+exclude(dag, name)
+
+stratify_by(dag, name)
+```
+
+## Arguments
+
+- dag:
+
+  A DAG created with
+  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+
+- name:
+
+  Character. The names of one or more variables in the DAG.
+
+## Value
+
+The DAG with the variables conditioned on.
+
+## Details
+
+If something is recorded, it is assumed to be true. If it is not, it may
+still be true, unless its absence is "informative" (see
+[`add_measurement()`](https://pvverse.github.io/pv_dagger/reference/add_measurement.md)).
+The best method therefore depends on the bias:
+
+- Confounding by an indication, comorbidity or co-prescribed drug:
+  restrict to the reports that record it. Among the others, users of the
+  drug may still have the indication while users of other drugs do not,
+  so excluding, or pooling the strata, can even amplify the bias.
+
+- Confounding by a variable recorded reliably, such as sex: stratify,
+  which keeps all the reports.
+
+- Competition and background dilution: exclude the competitor. These
+  biases come from what is recorded, so its absence is not a problem. If
+  the competitor is also a confounder, for example a co-prescribed drug,
+  restrict instead.
+
+- Colliders and mediators: do not condition on them.
+
+Restricting leaves fewer reports, and the results may not apply to the
+others.
+
+## References
+
+Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R. Causal Inference
+Tools for Pharmacovigilance: Using Causal Graphs to Identify and Address
+Biases in Disproportionality Analysis. Drug Safety.
+[doi:10.1007/s40264-025-01628-4](https://doi.org/10.1007/s40264-025-01628-4)
+
+## Examples
+
+``` r
+dag <- pv_dag("Drug A", "Bleeding") |>
+  add_confounder("Migraine", drug = "+", event = "+") |>
+  add_measurement("Migraine") |>
+  add_drug_competition("Drug B")
+bias_paths(dag)
+#>                                                          path     bias note
+#> 1      Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding* positive     
+#> 2 Drug A* -> Rd <- Drug B* <- Drug B -> Bleeding -> Bleeding* negative     
+
+# Excluding only works for the competing drug
+bias_paths(exclude(dag, c("Migraine*", "Drug B*")))
+#>                                                     path     bias
+#> 1 Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding* positive
+#>                                                      note
+#> 1 may be amplified: the absence of Migraine* is ambiguous
+
+dag |>
+  restrict_to("Migraine*") |>
+  exclude("Drug B*") |>
+  bias_paths()
+#> [1] path bias note
+#> <0 rows> (or 0-length row.names)
+```

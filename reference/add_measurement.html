@@ -39,7 +39,7 @@ measurement of "Age". The drug and the event are always measured.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">add_measurement</span><span class="op">(</span><span class="va">dag</span>, <span class="va">name</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">add_measurement</span><span class="op">(</span><span class="va">dag</span>, <span class="va">name</span>, absence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ambiguous"</span>, <span class="st">"informative"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -53,17 +53,38 @@ measurement of "Age". The drug and the event are always measured.</p>
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
 <dd><p>Character. The names of one or more variables in the DAG.</p></dd>
 
+
+<dt id="arg-absence">absence<a class="anchor" aria-label="anchor" href="#arg-absence"></a></dt>
+<dd><p>Character. Whether the absence of a record is "ambiguous" or
+"informative".</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The DAG with the measurements.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>If something is reported, it likely happened. If it is not reported, it may
+still have happened: a missing indication or concomitant drug does not mean
+that there was none. The absence of such a record is "ambiguous". It is
+"informative" if the variable is recorded reliably, so that those without it
+can be told apart from those where it is missing, as is often the case for sex.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R. Causal
+Inference Tools for Pharmacovigilance: Using Causal Graphs to Identify and
+Address Biases in Disproportionality Analysis. Drug Safety.
+<a href="https://doi.org/10.1007/s40264-025-01628-4" class="external-link">doi:10.1007/s40264-025-01628-4</a></p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Drug A"</span>, <span class="st">"Bleeding"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="add_confounder.html">add_confounder</a></span><span class="op">(</span><span class="st">"Age"</span>, drug <span class="op">=</span> <span class="st">"+"</span>, event <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">add_measurement</span><span class="op">(</span><span class="st">"Age"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="add_confounder.html">add_confounder</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Migraine"</span>, <span class="st">"Sex"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_measurement</span><span class="op">(</span><span class="st">"Migraine"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">add_measurement</span><span class="op">(</span><span class="st">"Sex"</span>, absence <span class="op">=</span> <span class="st">"informative"</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

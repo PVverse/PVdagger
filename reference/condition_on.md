@@ -1,8 +1,12 @@
 # Condition on variables
 
-Marks variables that are already in the DAG as conditioned on, for
-example because the analysis is adjusted for them, stratified by them or
-restricted to some of their values. They are drawn as squares.
+Marks variables that are already in the DAG as conditioned on, as if
+they were perfectly known. They are drawn as squares. To describe how an
+analysis conditions on what is recorded, use
+[`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
+[`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
+or
+[`stratify_by()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md).
 
 ## Usage
 

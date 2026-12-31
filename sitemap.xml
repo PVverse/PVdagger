@@ -10,7 +10,9 @@
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_confounder.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_drug_competition.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_measurement.html</loc></url>
+<url><loc>https://pvverse.github.io/pv_dagger/reference/add_misrecorded_indication.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.html</loc></url>
+<url><loc>https://pvverse.github.io/pv_dagger/reference/add_suspicion.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_variable.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/bias_paths.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/condition_on.html</loc></url>
@@ -18,5 +20,6 @@
 <url><loc>https://pvverse.github.io/pv_dagger/reference/index.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/plot.pv_dag.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/pv_dag.html</loc></url>
+<url><loc>https://pvverse.github.io/pv_dagger/reference/restrict_to.html</loc></url>
 </urlset>
 

@@ -116,9 +116,13 @@ create_dag("D", "E",
   : Add biases from the other reports in the database
 - [`add_measurement()`](https://pvverse.github.io/pv_dagger/reference/add_measurement.md)
   : Add how variables are measured
+- [`add_misrecorded_indication()`](https://pvverse.github.io/pv_dagger/reference/add_misrecorded_indication.md)
+  : Add an indication recorded as an event
 - [`add_reporting_factor()`](https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.md)
   [`add_notoriety()`](https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.md)
   : Add factors that affect reporting
+- [`add_suspicion()`](https://pvverse.github.io/pv_dagger/reference/add_suspicion.md)
+  : Add reporting driven by suspicion
 - [`add_variable()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
   [`add_arrow()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
   : Add variables and arrows to a DAG
@@ -132,4 +136,8 @@ create_dag("D", "E",
   : Draw a pharmacovigilance DAG
 - [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md)
   : Start a pharmacovigilance DAG
+- [`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
+  [`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
+  [`stratify_by()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
+  : Restrict to, exclude or stratify by what is recorded
 

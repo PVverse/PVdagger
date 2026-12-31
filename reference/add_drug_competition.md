@@ -46,7 +46,7 @@ The DAG with the new variables, their measurements and their arrows.
   event of interest rare in the background, and can inflate a signal.
 
 To see the effect of removing the reports with a competitor, use
-[`condition_on()`](https://pvverse.github.io/pv_dagger/reference/condition_on.md)
+[`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
 on its measurement.
 
 ## Examples
@@ -61,17 +61,17 @@ bias_paths(dag)
 #> 1                      Drug A* <- Drug A -> Rash -> Rash* -> Re <- Bleeding*
 #> 2                Drug A* -> Rd <- Drug B* <- Drug B -> Bleeding -> Bleeding*
 #> 3 Drug A* -> Rd <- Drug C* <- Drug C -> Nausea -> Nausea* -> Re <- Bleeding*
-#>       bias
-#> 1 negative
-#> 2 negative
-#> 3 positive
+#>       bias note
+#> 1 negative     
+#> 2 negative     
+#> 3 positive     
 
 # Without the reports of Drug B
-bias_paths(condition_on(dag, "Drug B*"))
+bias_paths(exclude(dag, "Drug B*"))
 #>                                                                         path
 #> 1                      Drug A* <- Drug A -> Rash -> Rash* -> Re <- Bleeding*
 #> 2 Drug A* -> Rd <- Drug C* <- Drug C -> Nausea -> Nausea* -> Re <- Bleeding*
-#>       bias
-#> 1 negative
-#> 2 positive
+#>       bias note
+#> 1 negative     
+#> 2 positive     
 ```
