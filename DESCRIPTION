@@ -17,11 +17,12 @@ Description: The PVdagger package provides tools for creating and
     leverages the DiagrammeR library to generate high-quality DAGs.
 License: MIT + file LICENSE
 Depends: 
+    R (>= 4.1.0),
     DiagrammeR
 Suggests: 
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 URL: https://pvverse.github.io/pv_dagger/
+Config/roxygen2/version: 8.1.0
