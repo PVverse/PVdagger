@@ -10,6 +10,8 @@
 - [`add_variable()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
   [`add_arrow()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
   : Add variables and arrows to a DAG
+- [`bias_paths()`](https://pvverse.github.io/pv_dagger/reference/bias_paths.md)
+  : List the biases in a DAG
 - [`condition_on()`](https://pvverse.github.io/pv_dagger/reference/condition_on.md)
   : Condition on variables
 - [`create_dag()`](https://pvverse.github.io/pv_dagger/reference/create_dag.md)

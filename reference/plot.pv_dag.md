@@ -1,6 +1,11 @@
 # Draw a pharmacovigilance DAG
 
-Draw a pharmacovigilance DAG
+Arrows that cause bias are crimson if the bias is positive and blue if
+it is negative (see
+[`bias_paths()`](https://pvverse.github.io/pv_dagger/reference/bias_paths.md)).
+Black arrows are causal, always in the DAG, not causing bias, or causing
+bias in an unclear direction. An arrow on several biasing paths takes
+the colour of the shortest one.
 
 ## Usage
 
