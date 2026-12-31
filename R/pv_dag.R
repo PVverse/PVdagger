@@ -204,7 +204,7 @@ as_dot <- function(dag, show, rankdir) {
     box_lines,
     node_lines[nodes$group == ""],
     edge_lines,
-    same_rank(intersect(paste0(c(dag$drug, dag$event), "*"), nodes$name)),
+    same_rank(nodes$name[nodes$role == "measurement" & endsWith(nodes$name, "*")]),
     same_rank(intersect(c("Rd", "Re"), nodes$name)),
     "}"
   ), collapse = "\n")
