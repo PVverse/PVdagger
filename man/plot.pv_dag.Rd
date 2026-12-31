@@ -22,7 +22,10 @@ or "TB" for top to bottom.}
 \code{plot()} returns the drawing, a \code{DiagrammeR} widget.
 }
 \description{
-Draw a pharmacovigilance DAG
+Arrows that cause bias are crimson if the bias is positive and blue if it is
+negative (see \code{\link[=bias_paths]{bias_paths()}}). Black arrows are causal, always in the DAG, not
+causing bias, or causing bias in an unclear direction. An arrow on several
+biasing paths takes the colour of the shortest one.
 }
 \examples{
 plot(pv_dag("Drug A", "Bleeding"), show = "measurement")

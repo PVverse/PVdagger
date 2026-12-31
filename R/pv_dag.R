@@ -130,6 +130,11 @@ has_cycle <- function(edges) {
 
 #' Draw a pharmacovigilance DAG
 #'
+#' Arrows that cause bias are crimson if the bias is positive and blue if it is
+#' negative (see [bias_paths()]). Black arrows are causal, always in the DAG, not
+#' causing bias, or causing bias in an unclear direction. An arrow on several
+#' biasing paths takes the colour of the shortest one.
+#'
 #' @param x A DAG created with [pv_dag()].
 #' @param show Character. How much to draw: "causal" for the constructs only,
 #'   "measurement" to add how they are measured, or "reporting" (the default)
@@ -164,7 +169,7 @@ as_dot <- function(dag, show, rankdir) {
   shown <- layers[seq_len(match(show, c("causal", "measurement", "reporting")))]
   nodes <- dag$nodes[dag$nodes$role %in% shown, ]
   edges <- dag$edges
-  edges$color <- ifelse(edges$sign == "?", "lightgrey", "black")
+  edges$color <- edge_colors(dag)
   edges$style <- ifelse(edges$to %in% c("Rd", "Re"), "dashed", "solid")
   if (dag$scenario == "non-causal") {
     # An invisible arrow keeps the event to the right of the drug
