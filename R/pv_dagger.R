@@ -38,6 +38,8 @@ create_dag <- function(exposure_name, outcome_name, label_inquiry = "Causal Inqu
                        rankdir = "LR",
                        scenario = "inquiry") {
   scenario <- match.arg(scenario, c("inquiry", "causal", "non-causal"))
+  check_signs(confounder_path, "confounder_path")
+  check_signs(collider_path, "collider_path")
   exposure_name <- escape_quotes(exposure_name)
   outcome_name <- escape_quotes(outcome_name)
   label_inquiry <- escape_quotes(label_inquiry)
@@ -360,4 +362,15 @@ escape_quotes <- function(x) {
     return(lapply(x, escape_quotes))
   }
   gsub("\"", "&quot;", gsub("'", "&#39;", x))
+}
+
+# A path has one arrow, and so one sign, more than it has nodes
+check_signs <- function(path, arg) {
+  expected <- length(path$nodes) + 1
+  if (!is.null(path) && length(path$signs) != expected) {
+    stop("`", arg, "` needs ", expected, " signs (one more than its nodes), not ",
+      length(path$signs), ". Use \"\" for an arrow without a sign.",
+      call. = FALSE
+    )
+  }
 }
