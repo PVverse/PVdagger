@@ -41,3 +41,14 @@ test_that("a collider records what leads to selection", {
   expect_equal(selected_when[["Re"]], "either")
   expect_error(add_collider(dag, "F", selected_when = "all"), "should be one of")
 })
+
+test_that("variables in the DAG can be conditioned on", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder(c("Age", "Indication")) |>
+    condition_on("Age")
+  conditioned <- setNames(dag$nodes$conditioned, dag$nodes$name)
+  expect_true(conditioned[["Age"]])
+  expect_false(conditioned[["Indication"]])
+  expect_match(plot(dag)$x$diagram, "\"Age\" [shape = square", fixed = TRUE)
+  expect_error(condition_on(dag, "Agee"), "Not in the DAG: Agee")
+})
