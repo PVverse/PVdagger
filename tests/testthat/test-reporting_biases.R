@@ -42,3 +42,31 @@ test_that("reporting biases can be combined and repeated", {
     add_background_dilution("D3", "E3")
   expect_equal(sort(bias_paths(dag)$bias), c("negative", "negative", "negative", "positive"))
 })
+
+test_that("reporting factors affect the measured drug and event", {
+  dag <- pv_dag("D", "E") |> add_reporting_factor("Year", drug = "+", event = "-")
+  expect_setequal(arrows(dag, "Year"), c("Year + D*", "Year - E*"))
+  expect_equal(bias_paths(dag)$bias, "negative")
+  expect_equal(nrow(bias_paths(condition_on(dag, "Year"))), 0)
+  expect_match(plot(dag)$x$diagram, "\"Year\" -> \"D*\" [label = \"+\", color = blue, style = dashed]", fixed = TRUE)
+})
+
+test_that("notoriety is a reporting factor that increases both", {
+  dag <- pv_dag("D", "E") |> add_notoriety()
+  expect_setequal(arrows(dag, "Notoriety"), c("Notoriety + D*", "Notoriety + E*"))
+  expect_equal(bias_paths(dag)$bias, "positive")
+  expect_true("Media" %in% add_notoriety(pv_dag("D", "E"), "Media")$nodes$name)
+})
+
+test_that("ascertainment goes from one side to the measurement of the other", {
+  by_drug <- pv_dag("D", "E") |> add_ascertainment("drug")
+  expect_setequal(arrows(by_drug, "Ascertainment"), c("D + Ascertainment", "Ascertainment + E*"))
+  expect_equal(bias_paths(by_drug)$bias, "positive")
+
+  by_event <- pv_dag("D", "E") |> add_ascertainment("event", drug = "-", event = "+")
+  expect_setequal(arrows(by_event, "Ascertainment"), c("E + Ascertainment", "Ascertainment - D*"))
+  expect_equal(bias_paths(by_event)$bias, "negative")
+
+  # Two negatives make a positive
+  expect_equal(bias_paths(add_ascertainment(pv_dag("D", "E"), "drug", "-", "-"))$bias, "positive")
+})

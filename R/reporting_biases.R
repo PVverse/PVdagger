@@ -78,3 +78,67 @@ add_background_dilution <- function(dag, drug, event) {
   dag <- add_arrow(dag, paste0(drug, "*"), "Rd", sign = "+")
   add_arrow(dag, paste0(event, "*"), "Re", sign = "+")
 }
+
+#' Add factors that affect reporting
+#'
+#' A reporting factor makes the drug and the event more, or less, likely to be
+#' recorded, whether or not they occurred. Examples are the calendar year, the
+#' country and the type of reporter. Notoriety, such as media attention to a
+#' possible reaction, increases both.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The names of one or more new variables.
+#' @param drug,event Character. The signs of the arrows from the factor to the
+#'   measured drug and to the measured event: "+", "-", "?" or "".
+#'
+#' @return The DAG with the new variables and their arrows.
+#' @export
+#'
+#' @examples
+#' pv_dag("Drug A", "Bleeding") |>
+#'   add_reporting_factor("Year", drug = "+", event = "-") |>
+#'   add_notoriety("Media attention")
+add_reporting_factor <- function(dag, name, drug = "", event = "") {
+  dag <- add_variable(dag, name, role = "reporting")
+  dag <- add_arrow(dag, name, paste0(dag$drug, "*"), sign = drug)
+  add_arrow(dag, name, paste0(dag$event, "*"), sign = event)
+}
+
+#' @rdname add_reporting_factor
+#' @export
+add_notoriety <- function(dag, name = "Notoriety") {
+  add_reporting_factor(dag, name, drug = "+", event = "+")
+}
+
+#' Add ascertainment bias
+#'
+#' The drug can affect how well the event is recorded, for example if patients
+#' taking it are monitored more closely. In the same way, the event can affect how
+#' well the drug is recorded, for example if it prompts questions about drug use.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param caused_by Character. Whether the "drug" affects how the event is
+#'   recorded, or the "event" affects how the drug is recorded.
+#' @param drug,event Character. The signs of the arrow on the side of the drug and
+#'   of the arrow on the side of the event: "+", "-", "?" or "".
+#' @param name Character. The name of the new variable.
+#'
+#' @return The DAG with the new variable and its arrows.
+#' @export
+#'
+#' @examples
+#' # Patients taking the drug are monitored more closely
+#' pv_dag("Drug A", "Bleeding") |>
+#'   add_ascertainment(caused_by = "drug", name = "Monitoring")
+add_ascertainment <- function(dag, caused_by = c("drug", "event"),
+                              drug = "+", event = "+", name = "Ascertainment") {
+  caused_by <- match.arg(caused_by)
+  dag <- add_variable(dag, name, role = "measurement")
+  if (caused_by == "drug") {
+    dag <- add_arrow(dag, dag$drug, name, sign = drug)
+    add_arrow(dag, name, paste0(dag$event, "*"), sign = event)
+  } else {
+    dag <- add_arrow(dag, dag$event, name, sign = event)
+    add_arrow(dag, name, paste0(dag$drug, "*"), sign = drug)
+  }
+}
