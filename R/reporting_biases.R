@@ -1,0 +1,144 @@
+#' Add how variables are measured
+#'
+#' Adds, for each variable, how it is recorded in the data: "Age*" is the
+#' measurement of "Age". The drug and the event are always measured.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The names of one or more variables in the DAG.
+#'
+#' @return The DAG with the measurements.
+#' @export
+#'
+#' @examples
+#' pv_dag("Drug A", "Bleeding") |>
+#'   add_confounder("Age", drug = "+", event = "+") |>
+#'   add_measurement("Age")
+add_measurement <- function(dag, name) {
+  measured <- paste0(name, "*")
+  group <- dag$nodes$group[match(name, dag$nodes$name)]
+  dag <- add_variable(dag, measured, role = "measurement", group = group)
+  add_arrow(dag, name, measured, sign = "+")
+}
+
+#' Add biases from the other reports in the database
+#'
+#' Drugs and events are compared with the rest of the database, which only
+#' contains reports with at least one drug and one event. Other drugs and events
+#' therefore compete with those of interest to be in a report.
+#'
+#' * Drug competition: another drug that causes the event makes the event common in
+#'   the background, and can hide a signal.
+#' * Event competition: another event that the drug causes takes up its reports, and
+#'   can hide a signal.
+#' * Background dilution: another drug that causes another event makes the event
+#'   of interest rare in the background, and can inflate a signal.
+#'
+#' To see the effect of removing the reports with a competitor, use
+#' [condition_on()] on its measurement.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The names of one or more competing drugs, or events.
+#' @param drug,event Character. The names of the other drug and of the event that
+#'   it causes.
+#'
+#' @return The DAG with the new variables, their measurements and their arrows.
+#' @export
+#'
+#' @examples
+#' dag <- pv_dag("Drug A", "Bleeding") |>
+#'   add_drug_competition("Drug B") |>
+#'   add_event_competition("Rash") |>
+#'   add_background_dilution("Drug C", "Nausea")
+#' bias_paths(dag)
+#'
+#' # Without the reports of Drug B
+#' bias_paths(condition_on(dag, "Drug B*"))
+add_drug_competition <- function(dag, name) {
+  dag <- add_variable(dag, name, group = "Drug Competition Bias")
+  dag <- add_measurement(dag, name)
+  dag <- add_arrow(dag, name, dag$event, sign = "+")
+  add_arrow(dag, paste0(name, "*"), "Rd", sign = "+")
+}
+
+#' @rdname add_drug_competition
+#' @export
+add_event_competition <- function(dag, name) {
+  dag <- add_variable(dag, name, group = "Event Competition Bias")
+  dag <- add_measurement(dag, name)
+  dag <- add_arrow(dag, dag$drug, name, sign = "+")
+  add_arrow(dag, paste0(name, "*"), "Re", sign = "+")
+}
+
+#' @rdname add_drug_competition
+#' @export
+add_background_dilution <- function(dag, drug, event) {
+  dag <- add_variable(dag, c(drug, event), group = "Background Dilution")
+  dag <- add_measurement(dag, c(drug, event))
+  dag <- add_arrow(dag, drug, event, sign = "+")
+  dag <- add_arrow(dag, paste0(drug, "*"), "Rd", sign = "+")
+  add_arrow(dag, paste0(event, "*"), "Re", sign = "+")
+}
+
+#' Add factors that affect reporting
+#'
+#' A reporting factor makes the drug and the event more, or less, likely to be
+#' recorded, whether or not they occurred. Examples are the calendar year, the
+#' country and the type of reporter. Notoriety, such as media attention to a
+#' possible reaction, increases both.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The names of one or more new variables.
+#' @param drug,event Character. The signs of the arrows from the factor to the
+#'   measured drug and to the measured event: "+", "-", "?" or "".
+#'
+#' @return The DAG with the new variables and their arrows.
+#' @export
+#'
+#' @examples
+#' pv_dag("Drug A", "Bleeding") |>
+#'   add_reporting_factor("Year", drug = "+", event = "-") |>
+#'   add_notoriety("Media attention")
+add_reporting_factor <- function(dag, name, drug = "", event = "") {
+  dag <- add_variable(dag, name, role = "reporting")
+  dag <- add_arrow(dag, name, paste0(dag$drug, "*"), sign = drug)
+  add_arrow(dag, name, paste0(dag$event, "*"), sign = event)
+}
+
+#' @rdname add_reporting_factor
+#' @export
+add_notoriety <- function(dag, name = "Notoriety") {
+  add_reporting_factor(dag, name, drug = "+", event = "+")
+}
+
+#' Add ascertainment bias
+#'
+#' The drug can affect how well the event is recorded, for example if patients
+#' taking it are monitored more closely. In the same way, the event can affect how
+#' well the drug is recorded, for example if it prompts questions about drug use.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param caused_by Character. Whether the "drug" affects how the event is
+#'   recorded, or the "event" affects how the drug is recorded.
+#' @param drug,event Character. The signs of the arrow on the side of the drug and
+#'   of the arrow on the side of the event: "+", "-", "?" or "".
+#' @param name Character. The name of the new variable.
+#'
+#' @return The DAG with the new variable and its arrows.
+#' @export
+#'
+#' @examples
+#' # Patients taking the drug are monitored more closely
+#' pv_dag("Drug A", "Bleeding") |>
+#'   add_ascertainment(caused_by = "drug", name = "Monitoring")
+add_ascertainment <- function(dag, caused_by = c("drug", "event"),
+                              drug = "+", event = "+", name = "Ascertainment") {
+  caused_by <- match.arg(caused_by)
+  dag <- add_variable(dag, name, role = "measurement")
+  if (caused_by == "drug") {
+    dag <- add_arrow(dag, dag$drug, name, sign = drug)
+    add_arrow(dag, name, paste0(dag$event, "*"), sign = event)
+  } else {
+    dag <- add_arrow(dag, dag$event, name, sign = event)
+    add_arrow(dag, name, paste0(dag$drug, "*"), sign = drug)
+  }
+}

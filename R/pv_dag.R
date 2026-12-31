@@ -170,7 +170,8 @@ as_dot <- function(dag, show, rankdir) {
   nodes <- dag$nodes[dag$nodes$role %in% shown, ]
   edges <- dag$edges
   edges$color <- edge_colors(dag)
-  edges$style <- ifelse(edges$to %in% c("Rd", "Re"), "dashed", "solid")
+  reporting <- dag$nodes$name[dag$nodes$role == "reporting"]
+  edges$style <- ifelse(edges$from %in% reporting | edges$to %in% reporting, "dashed", "solid")
   if (dag$scenario == "non-causal") {
     # An invisible arrow keeps the event to the right of the drug
     edges <- rbind(edges, data.frame(
@@ -204,7 +205,7 @@ as_dot <- function(dag, show, rankdir) {
     box_lines,
     node_lines[nodes$group == ""],
     edge_lines,
-    same_rank(intersect(paste0(c(dag$drug, dag$event), "*"), nodes$name)),
+    same_rank(nodes$name[nodes$role == "measurement" & endsWith(nodes$name, "*")]),
     same_rank(intersect(c("Rd", "Re"), nodes$name)),
     "}"
   ), collapse = "\n")
