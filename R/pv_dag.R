@@ -35,7 +35,8 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
       scenario = scenario,
       nodes = data.frame(
         name = character(), role = character(),
-        conditioned = logical(), group = character()
+        conditioned = logical(), group = character(),
+        selected_when = character()
       ),
       edges = data.frame(from = character(), to = character(), sign = character())
     ),
@@ -64,6 +65,9 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
 #'   is drawn as a square.
 #' @param group Character. The title of a box to draw the variables in. By
 #'   default they are not in a box.
+#' @param selected_when Character. For a collider that is conditioned on, whether
+#'   "either" of its causes is enough to be selected, or "both" are needed. This
+#'   sets the direction of the bias; see [add_collider()].
 #' @param from,to Character. The variables that the arrows start from and point
 #'   to. They must already be in the DAG.
 #' @param sign Character. "+" or "-" for the direction of the effect, "?" for an
@@ -80,13 +84,15 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
 #'   add_arrow("Frailty", c("Drug A", "Hospitalised"), sign = "+") |>
 #'   add_arrow("Genetics", c("Bleeding", "Hospitalised"), sign = "+")
 add_variable <- function(dag, name, role = c("construct", "measurement", "reporting"),
-                         conditioned = FALSE, group = "") {
+                         conditioned = FALSE, group = "",
+                         selected_when = c("either", "both")) {
   role <- match.arg(role)
+  selected_when <- match.arg(selected_when)
   all_names <- c(dag$nodes$name, name)
   if (anyDuplicated(all_names)) {
     stop("Already in the DAG: ", toString(unique(all_names[duplicated(all_names)])), ".", call. = FALSE)
   }
-  dag$nodes <- rbind(dag$nodes, data.frame(name, role, conditioned, group))
+  dag$nodes <- rbind(dag$nodes, data.frame(name, role, conditioned, group, selected_when))
   dag
 }
 
