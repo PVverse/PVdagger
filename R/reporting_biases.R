@@ -167,3 +167,29 @@ add_suspicion <- function(dag, name = "Suspicion") {
   dag <- add_variable(dag, name, role = "reporting", conditioned = TRUE, selected_when = "both")
   add_arrow(dag, paste0(c(dag$drug, dag$event), "*"), name, sign = "+")
 }
+
+#' Add an indication recorded as an event
+#'
+#' The reason for taking a drug is sometimes recorded as if it were an adverse
+#' event. For example, a report for a migraine drug may list "Headache" as an
+#' event when it is the condition treated. This can create or inflate a signal,
+#' even if the indication does not cause the event.
+#'
+#' If the indication does cause the event, use [add_confounder()] instead. If it
+#' does both, add an arrow to the event with [add_arrow()].
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The names of one or more indications.
+#'
+#' @return The DAG with the new variables and their arrows.
+#' @export
+#'
+#' @examples
+#' dag <- pv_dag("Drug A", "Headache") |>
+#'   add_misrecorded_indication("Migraine")
+#' bias_paths(dag)
+add_misrecorded_indication <- function(dag, name) {
+  dag <- add_variable(dag, name)
+  dag <- add_arrow(dag, name, dag$drug, sign = "+")
+  add_arrow(dag, name, paste0(dag$event, "*"), sign = "+")
+}

@@ -79,3 +79,10 @@ test_that("suspicion selects reports with both the drug and the event", {
   expect_equal(suspicion$selected_when, "both")
   expect_equal(bias_paths(dag)$bias, "positive")
 })
+
+test_that("a misrecorded indication leads to the drug and is recorded as the event", {
+  dag <- pv_dag("D", "E") |> add_misrecorded_indication("Migraine")
+  expect_setequal(arrows(dag, "Migraine"), c("Migraine + D", "Migraine + E*"))
+  expect_equal(bias_paths(dag), data.frame(path = "D* <- D <- Migraine -> E*", bias = "positive"))
+  expect_equal(nrow(bias_paths(condition_on(dag, "Migraine"))), 0)
+})
