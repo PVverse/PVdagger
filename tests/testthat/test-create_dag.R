@@ -53,3 +53,16 @@ test_that("collider chain puts each sign on its own edge", {
   expect_match(diagram, "['\"]F['\"] -> ['\"]G['\"] \\[label = ['\"]-['\"]")
   expect_match(diagram, "['\"]E['\"] -> ['\"]G['\"] \\[label = ['\"]\\+['\"]")
 })
+
+test_that("paths need exactly one more sign than nodes", {
+  nodes <- c("A", "B")
+  for (signs in list(NULL, c("+", "-"), c("+", "-", "+", "-"))) {
+    path <- list(nodes = nodes, signs = signs, label = "")
+    expect_error(create_dag("D", "E", confounder_path = path), "`confounder_path` needs 3 signs")
+    expect_error(create_dag("D", "E", collider_path = path), "`collider_path` needs 3 signs")
+  }
+
+  path <- list(nodes = nodes, signs = c("", "", ""), label = "")
+  expect_s3_class(create_dag("D", "E", confounder_path = path), "grViz")
+  expect_s3_class(create_dag("D", "E", collider_path = path), "grViz")
+})
