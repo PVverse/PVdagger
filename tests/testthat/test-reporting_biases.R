@@ -70,3 +70,12 @@ test_that("ascertainment goes from one side to the measurement of the other", {
   # Two negatives make a positive
   expect_equal(bias_paths(add_ascertainment(pv_dag("D", "E"), "drug", "-", "-"))$bias, "positive")
 })
+
+test_that("suspicion selects reports with both the drug and the event", {
+  dag <- pv_dag("D", "E") |> add_suspicion()
+  expect_setequal(arrows(dag, "Suspicion"), c("D* + Suspicion", "E* + Suspicion"))
+  suspicion <- dag$nodes[dag$nodes$name == "Suspicion", ]
+  expect_true(suspicion$conditioned)
+  expect_equal(suspicion$selected_when, "both")
+  expect_equal(bias_paths(dag)$bias, "positive")
+})

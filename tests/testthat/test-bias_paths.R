@@ -90,7 +90,7 @@ exact_odds_ratio <- function(dag) {
 test_that("directions match the exact odds ratios when the drug has no effect", {
   expect_equal(exact_odds_ratio(no_effect), 1)
 
-  dags <- competition
+  dags <- c(competition, list(add_suspicion(no_effect)))
   for (drug in c("+", "-")) {
     for (event in c("+", "-")) {
       dags <- c(dags, list(

@@ -142,3 +142,28 @@ add_ascertainment <- function(dag, caused_by = c("drug", "event"),
     add_arrow(dag, name, paste0(dag$drug, "*"), sign = drug)
   }
 }
+
+#' Add reporting driven by suspicion
+#'
+#' Many reports are made because someone suspects that the drug caused the event.
+#' Cases with both are then more likely to be in the database than cases with only
+#' one of them, which can create or inflate a signal.
+#'
+#' This is a collider where both causes are needed (see [add_collider()]). It is
+#' not part of every DAG because reports also list drugs and events that nobody
+#' linked to each other.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The name of the new variable.
+#'
+#' @return The DAG with the new variable and its arrows.
+#' @export
+#'
+#' @examples
+#' dag <- pv_dag("Drug A", "Bleeding") |>
+#'   add_suspicion()
+#' bias_paths(dag)
+add_suspicion <- function(dag, name = "Suspicion") {
+  dag <- add_variable(dag, name, role = "reporting", conditioned = TRUE, selected_when = "both")
+  add_arrow(dag, paste0(c(dag$drug, dag$event), "*"), name, sign = "+")
+}
