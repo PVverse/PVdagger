@@ -4,12 +4,15 @@
 \alias{add_measurement}
 \title{Add how variables are measured}
 \usage{
-add_measurement(dag, name)
+add_measurement(dag, name, absence = c("ambiguous", "informative"))
 }
 \arguments{
 \item{dag}{A DAG created with \code{\link[=pv_dag]{pv_dag()}}.}
 
 \item{name}{Character. The names of one or more variables in the DAG.}
+
+\item{absence}{Character. Whether the absence of a record is "ambiguous" or
+"informative".}
 }
 \value{
 The DAG with the measurements.
@@ -18,8 +21,22 @@ The DAG with the measurements.
 Adds, for each variable, how it is recorded in the data: "Age*" is the
 measurement of "Age". The drug and the event are always measured.
 }
+\details{
+If something is reported, it likely happened. If it is not reported, it may
+still have happened: a missing indication or concomitant drug does not mean
+that there was none. The absence of such a record is "ambiguous". It is
+"informative" if the variable is recorded reliably, so that those without it
+can be told apart from those where it is missing, as is often the case for sex.
+}
 \examples{
 pv_dag("Drug A", "Bleeding") |>
-  add_confounder("Age", drug = "+", event = "+") |>
-  add_measurement("Age")
+  add_confounder(c("Migraine", "Sex")) |>
+  add_measurement("Migraine") |>
+  add_measurement("Sex", absence = "informative")
+}
+\references{
+Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R. Causal
+Inference Tools for Pharmacovigilance: Using Causal Graphs to Identify and
+Address Biases in Disproportionality Analysis. Drug Safety.
+\doi{10.1007/s40264-025-01628-4}
 }

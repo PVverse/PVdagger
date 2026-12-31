@@ -86,3 +86,15 @@ test_that("a misrecorded indication leads to the drug and is recorded as the eve
   expect_equal(bias_paths(dag), data.frame(path = "D* <- D <- Migraine -> E*", bias = "positive"))
   expect_equal(nrow(bias_paths(condition_on(dag, "Migraine"))), 0)
 })
+
+test_that("measurements record what the absence of a record means", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder(c("Migraine", "Sex")) |>
+    add_measurement("Migraine") |>
+    add_measurement("Sex", absence = "informative")
+  absence <- setNames(dag$nodes$absence, dag$nodes$name)
+  expect_equal(absence[["Migraine*"]], "ambiguous")
+  expect_equal(absence[["Sex*"]], "informative")
+  expect_equal(absence[["D*"]], "ambiguous")
+  expect_error(add_measurement(dag, "E", absence = "unknown"), "should be one of")
+})

@@ -3,20 +3,35 @@
 #' Adds, for each variable, how it is recorded in the data: "Age*" is the
 #' measurement of "Age". The drug and the event are always measured.
 #'
+#' If something is reported, it likely happened. If it is not reported, it may
+#' still have happened: a missing indication or concomitant drug does not mean
+#' that there was none. The absence of such a record is "ambiguous". It is
+#' "informative" if the variable is recorded reliably, so that those without it
+#' can be told apart from those where it is missing, as is often the case for sex.
+#'
 #' @param dag A DAG created with [pv_dag()].
 #' @param name Character. The names of one or more variables in the DAG.
+#' @param absence Character. Whether the absence of a record is "ambiguous" or
+#'   "informative".
 #'
 #' @return The DAG with the measurements.
+#' @references Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R. Causal
+#'   Inference Tools for Pharmacovigilance: Using Causal Graphs to Identify and
+#'   Address Biases in Disproportionality Analysis. Drug Safety.
+#'   \doi{10.1007/s40264-025-01628-4}
 #' @export
 #'
 #' @examples
 #' pv_dag("Drug A", "Bleeding") |>
-#'   add_confounder("Age", drug = "+", event = "+") |>
-#'   add_measurement("Age")
-add_measurement <- function(dag, name) {
+#'   add_confounder(c("Migraine", "Sex")) |>
+#'   add_measurement("Migraine") |>
+#'   add_measurement("Sex", absence = "informative")
+add_measurement <- function(dag, name, absence = c("ambiguous", "informative")) {
+  absence <- match.arg(absence)
   measured <- paste0(name, "*")
   group <- dag$nodes$group[match(name, dag$nodes$name)]
   dag <- add_variable(dag, measured, role = "measurement", group = group)
+  dag$nodes$absence[dag$nodes$name %in% measured] <- absence
   add_arrow(dag, name, measured, sign = "+")
 }
 
