@@ -5,8 +5,12 @@
 <url><loc>https://pvverse.github.io/pv_dagger/authors.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/index.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/PVdagger-package.html</loc></url>
+<url><loc>https://pvverse.github.io/pv_dagger/reference/add_ascertainment.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_collider.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_confounder.html</loc></url>
+<url><loc>https://pvverse.github.io/pv_dagger/reference/add_drug_competition.html</loc></url>
+<url><loc>https://pvverse.github.io/pv_dagger/reference/add_measurement.html</loc></url>
+<url><loc>https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/add_variable.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/bias_paths.html</loc></url>
 <url><loc>https://pvverse.github.io/pv_dagger/reference/condition_on.html</loc></url>
