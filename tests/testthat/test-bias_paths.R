@@ -30,7 +30,8 @@ test_that("paths are written out, with their direction", {
       "Drug A* <- Drug A <- Age -> Bleeding -> Bleeding*",
       "Drug A* <- Drug A <- Sex -> Bleeding -> Bleeding*"
     ),
-    bias = c("negative", "unclear")
+    bias = c("negative", "unclear"),
+    note = ""
   ))
 })
 
@@ -64,7 +65,7 @@ test_that("Rd and Re only open colliders upstream if all = TRUE", {
 
 # Exact odds ratio between D* and E* when every variable is yes/no. A variable is
 # likely (90%) if either, or both, of its causes push it up, and unlikely (10%)
-# otherwise. Those conditioned on are "yes".
+# otherwise. Those conditioned on are "yes", or "no" if they are excluded.
 exact_odds_ratio <- function(dag) {
   nodes <- dag$nodes
   g <- expand.grid(setNames(rep(list(0:1), nrow(nodes)), nodes$name), KEEP.OUT.ATTRS = FALSE)
@@ -81,7 +82,7 @@ exact_odds_ratio <- function(dag) {
     }
     p <- ifelse(likely, 0.9, 0.1)
     value <- g[[nodes$name[i]]]
-    weight <- weight * ifelse(value == 1, p, 1 - p) * (value == 1 | !nodes$conditioned[i])
+    weight <- weight * ifelse(value == 1, p, 1 - p) * (value == (nodes$method[i] != "exclude") | !nodes$conditioned[i])
   }
   total <- function(d, e) sum(weight[g[["D*"]] == d & g[["E*"]] == e])
   total(1, 1) * total(0, 0) / (total(1, 0) * total(0, 1))
@@ -90,13 +91,18 @@ exact_odds_ratio <- function(dag) {
 test_that("directions match the exact odds ratios when the drug has no effect", {
   expect_equal(exact_odds_ratio(no_effect), 1)
 
-  dags <- competition
+  dags <- c(competition, list(
+    add_suspicion(no_effect),
+    add_misrecorded_indication(no_effect, "I")
+  ))
   for (drug in c("+", "-")) {
     for (event in c("+", "-")) {
       dags <- c(dags, list(
         add_confounder(no_effect, "C", drug, event),
         add_collider(no_effect, "F", drug, event, selected_when = "either"),
-        add_collider(no_effect, "F", drug, event, selected_when = "both")
+        add_collider(no_effect, "F", drug, event, selected_when = "both"),
+        add_collider(no_effect, "F", drug, event, selected_when = "either") |> exclude("F"),
+        add_collider(no_effect, "F", drug, event, selected_when = "both") |> exclude("F")
       ))
     }
   }

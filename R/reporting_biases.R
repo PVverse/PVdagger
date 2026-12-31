@@ -3,20 +3,35 @@
 #' Adds, for each variable, how it is recorded in the data: "Age*" is the
 #' measurement of "Age". The drug and the event are always measured.
 #'
+#' If something is reported, it likely happened. If it is not reported, it may
+#' still have happened: a missing indication or concomitant drug does not mean
+#' that there was none. The absence of such a record is "ambiguous". It is
+#' "informative" if the variable is recorded reliably, so that those without it
+#' can be told apart from those where it is missing, as is often the case for sex.
+#'
 #' @param dag A DAG created with [pv_dag()].
 #' @param name Character. The names of one or more variables in the DAG.
+#' @param absence Character. Whether the absence of a record is "ambiguous" or
+#'   "informative".
 #'
 #' @return The DAG with the measurements.
+#' @references Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R. Causal
+#'   Inference Tools for Pharmacovigilance: Using Causal Graphs to Identify and
+#'   Address Biases in Disproportionality Analysis. Drug Safety.
+#'   \doi{10.1007/s40264-025-01628-4}
 #' @export
 #'
 #' @examples
 #' pv_dag("Drug A", "Bleeding") |>
-#'   add_confounder("Age", drug = "+", event = "+") |>
-#'   add_measurement("Age")
-add_measurement <- function(dag, name) {
+#'   add_confounder(c("Migraine", "Sex")) |>
+#'   add_measurement("Migraine") |>
+#'   add_measurement("Sex", absence = "informative")
+add_measurement <- function(dag, name, absence = c("ambiguous", "informative")) {
+  absence <- match.arg(absence)
   measured <- paste0(name, "*")
   group <- dag$nodes$group[match(name, dag$nodes$name)]
   dag <- add_variable(dag, measured, role = "measurement", group = group)
+  dag$nodes$absence[dag$nodes$name %in% measured] <- absence
   add_arrow(dag, name, measured, sign = "+")
 }
 
@@ -33,8 +48,8 @@ add_measurement <- function(dag, name) {
 #' * Background dilution: another drug that causes another event makes the event
 #'   of interest rare in the background, and can inflate a signal.
 #'
-#' To see the effect of removing the reports with a competitor, use
-#' [condition_on()] on its measurement.
+#' To see the effect of removing the reports with a competitor, use [exclude()] on
+#' its measurement.
 #'
 #' @param dag A DAG created with [pv_dag()].
 #' @param name Character. The names of one or more competing drugs, or events.
@@ -52,7 +67,7 @@ add_measurement <- function(dag, name) {
 #' bias_paths(dag)
 #'
 #' # Without the reports of Drug B
-#' bias_paths(condition_on(dag, "Drug B*"))
+#' bias_paths(exclude(dag, "Drug B*"))
 add_drug_competition <- function(dag, name) {
   dag <- add_variable(dag, name, group = "Drug Competition Bias")
   dag <- add_measurement(dag, name)
@@ -141,4 +156,55 @@ add_ascertainment <- function(dag, caused_by = c("drug", "event"),
     dag <- add_arrow(dag, dag$event, name, sign = event)
     add_arrow(dag, name, paste0(dag$drug, "*"), sign = drug)
   }
+}
+
+#' Add reporting driven by suspicion
+#'
+#' Many reports are made because someone suspects that the drug caused the event.
+#' Cases with both are then more likely to be in the database than cases with only
+#' one of them, which can create or inflate a signal.
+#'
+#' This is a collider where both causes are needed (see [add_collider()]). It is
+#' not part of every DAG because reports also list drugs and events that nobody
+#' linked to each other.
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The name of the new variable.
+#'
+#' @return The DAG with the new variable and its arrows.
+#' @export
+#'
+#' @examples
+#' dag <- pv_dag("Drug A", "Bleeding") |>
+#'   add_suspicion()
+#' bias_paths(dag)
+add_suspicion <- function(dag, name = "Suspicion") {
+  dag <- add_variable(dag, name, role = "reporting", conditioned = TRUE, selected_when = "both")
+  add_arrow(dag, paste0(c(dag$drug, dag$event), "*"), name, sign = "+")
+}
+
+#' Add an indication recorded as an event
+#'
+#' The reason for taking a drug is sometimes recorded as if it were an adverse
+#' event. For example, a report for a migraine drug may list "Headache" as an
+#' event when it is the condition treated. This can create or inflate a signal,
+#' even if the indication does not cause the event.
+#'
+#' If the indication does cause the event, use [add_confounder()] instead. If it
+#' does both, add an arrow to the event with [add_arrow()].
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The names of one or more indications.
+#'
+#' @return The DAG with the new variables and their arrows.
+#' @export
+#'
+#' @examples
+#' dag <- pv_dag("Drug A", "Headache") |>
+#'   add_misrecorded_indication("Migraine")
+#' bias_paths(dag)
+add_misrecorded_indication <- function(dag, name) {
+  dag <- add_variable(dag, name)
+  dag <- add_arrow(dag, name, dag$drug, sign = "+")
+  add_arrow(dag, name, paste0(dag$event, "*"), sign = "+")
 }

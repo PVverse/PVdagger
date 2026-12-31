@@ -70,3 +70,31 @@ test_that("ascertainment goes from one side to the measurement of the other", {
   # Two negatives make a positive
   expect_equal(bias_paths(add_ascertainment(pv_dag("D", "E"), "drug", "-", "-"))$bias, "positive")
 })
+
+test_that("suspicion selects reports with both the drug and the event", {
+  dag <- pv_dag("D", "E") |> add_suspicion()
+  expect_setequal(arrows(dag, "Suspicion"), c("D* + Suspicion", "E* + Suspicion"))
+  suspicion <- dag$nodes[dag$nodes$name == "Suspicion", ]
+  expect_true(suspicion$conditioned)
+  expect_equal(suspicion$selected_when, "both")
+  expect_equal(bias_paths(dag)$bias, "positive")
+})
+
+test_that("a misrecorded indication leads to the drug and is recorded as the event", {
+  dag <- pv_dag("D", "E") |> add_misrecorded_indication("Migraine")
+  expect_setequal(arrows(dag, "Migraine"), c("Migraine + D", "Migraine + E*"))
+  expect_equal(bias_paths(dag), data.frame(path = "D* <- D <- Migraine -> E*", bias = "positive", note = ""))
+  expect_equal(nrow(bias_paths(condition_on(dag, "Migraine"))), 0)
+})
+
+test_that("measurements record what the absence of a record means", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder(c("Migraine", "Sex")) |>
+    add_measurement("Migraine") |>
+    add_measurement("Sex", absence = "informative")
+  absence <- setNames(dag$nodes$absence, dag$nodes$name)
+  expect_equal(absence[["Migraine*"]], "ambiguous")
+  expect_equal(absence[["Sex*"]], "informative")
+  expect_equal(absence[["D*"]], "ambiguous")
+  expect_error(add_measurement(dag, "E", absence = "unknown"), "should be one of")
+})

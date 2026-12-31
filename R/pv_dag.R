@@ -36,7 +36,7 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
       nodes = data.frame(
         name = character(), role = character(),
         conditioned = logical(), group = character(),
-        selected_when = character()
+        selected_when = character(), absence = character(), method = character()
       ),
       edges = data.frame(from = character(), to = character(), sign = character())
     ),
@@ -92,7 +92,12 @@ add_variable <- function(dag, name, role = c("construct", "measurement", "report
   if (anyDuplicated(all_names)) {
     stop("Already in the DAG: ", toString(unique(all_names[duplicated(all_names)])), ".", call. = FALSE)
   }
-  dag$nodes <- rbind(dag$nodes, data.frame(name, role, conditioned, group, selected_when))
+  # Set by add_measurement() and by restrict_to(), exclude() and stratify_by()
+  absence <- "ambiguous"
+  method <- ""
+  dag$nodes <- rbind(dag$nodes, data.frame(
+    name, role, conditioned, group, selected_when, absence, method
+  ))
   dag
 }
 
