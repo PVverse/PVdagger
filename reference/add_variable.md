@@ -10,7 +10,8 @@ add_variable(
   name,
   role = c("construct", "measurement", "reporting"),
   conditioned = FALSE,
-  group = ""
+  group = "",
+  selected_when = c("either", "both")
 )
 
 add_arrow(dag, from, to, sign = "")
@@ -41,6 +42,13 @@ add_arrow(dag, from, to, sign = "")
 
   Character. The title of a box to draw the variables in. By default
   they are not in a box.
+
+- selected_when:
+
+  Character. For a collider that is conditioned on, whether "either" of
+  its causes is enough to be selected, or "both" are needed. This sets
+  the direction of the bias; see
+  [`add_collider()`](https://pvverse.github.io/pv_dagger/reference/add_collider.md).
 
 - from, to:
 

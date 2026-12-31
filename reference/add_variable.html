@@ -41,7 +41,8 @@
 <span>  <span class="va">name</span>,</span>
 <span>  role <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"construct"</span>, <span class="st">"measurement"</span>, <span class="st">"reporting"</span><span class="op">)</span>,</span>
 <span>  conditioned <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  group <span class="op">=</span> <span class="st">""</span></span>
+<span>  group <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  selected_when <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"either"</span>, <span class="st">"both"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">add_arrow</span><span class="op">(</span><span class="va">dag</span>, <span class="va">from</span>, <span class="va">to</span>, sign <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
@@ -73,6 +74,12 @@ is drawn as a square.</p></dd>
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
 <dd><p>Character. The title of a box to draw the variables in. By
 default they are not in a box.</p></dd>
+
+
+<dt id="arg-selected-when">selected_when<a class="anchor" aria-label="anchor" href="#arg-selected-when"></a></dt>
+<dd><p>Character. For a collider that is conditioned on, whether
+"either" of its causes is enough to be selected, or "both" are needed. This
+sets the direction of the bias; see <code><a href="add_collider.html">add_collider()</a></code>.</p></dd>
 
 
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
