@@ -147,3 +147,36 @@ test_that("open_paths() agrees with d-separation on random DAGs", {
   }
   succeed()
 })
+
+test_that("arrows take the colour of the bias they belong to", {
+  colors <- function(dag) {
+    setNames(edge_colors(dag), paste(dag$edges$from, dag$edges$to))
+  }
+  dag <- pv_dag("D", "E") |>
+    add_confounder("Pos", drug = "+", event = "+") |>
+    add_confounder("Neg", drug = "+", event = "-") |>
+    add_confounder("Unclear") |>
+    add_confounder("Adjusted", drug = "+", event = "+") |>
+    condition_on("Adjusted")
+  expect_equal(unname(colors(dag)[c("Pos D", "Pos E")]), rep("crimson", 2))
+  expect_equal(unname(colors(dag)[c("Neg D", "Neg E")]), rep("blue", 2))
+  expect_equal(unname(colors(dag)[c("Unclear D", "Adjusted D")]), rep("black", 2))
+  expect_equal(colors(dag)[["D E"]], "lightgrey")
+  expect_equal(colors(dag)[["D D*"]], "black")
+
+  # Causal arrows stay black, even when they are also on a biasing path
+  mediated <- add_mediator(pv_dag("D", "E"), "M", "+", "+") |>
+    add_variable("Age") |>
+    add_arrow("Age", c("D", "M"), sign = "+")
+  expect_equal(colors(mediated)[["M E"]], "black")
+  expect_equal(colors(mediated)[["Age M"]], "crimson")
+
+  # Equally short paths in opposite directions
+  mixed <- add_variable(no_effect, c("A", "B", "C")) |>
+    add_arrow(c("A", "A", "A", "B", "C"), c("D", "B", "C", "E", "E"), c("+", "+", "+", "+", "-"))
+  expect_equal(colors(mixed)[["A D"]], "black")
+  expect_equal(colors(mixed)[["A B"]], "crimson")
+  expect_equal(colors(mixed)[["A C"]], "blue")
+
+  expect_match(plot(dag)$x$diagram, "\"Neg\" -> \"E\" [label = \"-\", color = blue", fixed = TRUE)
+})

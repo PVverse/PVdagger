@@ -126,13 +126,31 @@ path_direction <- function(dag, path) {
 # Keep the paths that are the shortest through at least one arrow, ignoring the
 # arrows that are always in the DAG
 main_paths <- function(dag, paths) {
-  core <- c(dag$drug, dag$event, paste0(c(dag$drug, dag$event), "*"), "Rd", "Re")
-  core_edges <- which(dag$edges$from %in% core & dag$edges$to %in% core)
   is_main <- vapply(paths, function(path) {
-    any(vapply(setdiff(path, core_edges), function(edge) {
+    any(vapply(setdiff(path, core_edges(dag)), function(edge) {
       through <- vapply(paths, function(other) edge %in% other, logical(1))
       length(path) == min(lengths(paths[through]))
     }, logical(1)))
   }, logical(1))
   paths[is_main]
+}
+
+core_edges <- function(dag) {
+  core <- c(dag$drug, dag$event, paste0(c(dag$drug, dag$event), "*"), "Rd", "Re")
+  which(dag$edges$from %in% core & dag$edges$to %in% core)
+}
+
+# An arrow takes the colour of the shortest biasing path through it. It is black if
+# it is a core or causal arrow, or if equally short paths have different directions
+edge_colors <- function(dag) {
+  paths <- find_paths(dag)
+  colors <- ifelse(dag$edges$sign == "?", "lightgrey", "black")
+  for (edge in setdiff(unlist(paths$biasing), c(core_edges(dag), unlist(paths$causal)))) {
+    through <- Filter(function(path) edge %in% path, paths$biasing)
+    shortest <- through[lengths(through) == min(lengths(through))]
+    direction <- unique(vapply(shortest, path_direction, character(1), dag = dag))
+    if (identical(direction, "positive")) colors[edge] <- "crimson"
+    if (identical(direction, "negative")) colors[edge] <- "blue"
+  }
+  colors
 }
