@@ -73,32 +73,3 @@ add_collider <- function(dag, name, drug = "", event = "",
   dag <- add_arrow(dag, dag$drug, name, sign = drug)
   add_arrow(dag, dag$event, name, sign = event)
 }
-
-#' Condition on variables
-#'
-#' Marks variables that are already in the DAG as conditioned on, for example
-#' because the analysis is adjusted for them, stratified by them or restricted to
-#' some of their values. They are drawn as squares.
-#'
-#' Conditioning on a confounder removes the bias it causes. Conditioning on a
-#' collider causes bias, and conditioning on a mediator hides part of the causal
-#' effect.
-#'
-#' @param dag A DAG created with [pv_dag()].
-#' @param name Character. The names of one or more variables in the DAG.
-#'
-#' @return The DAG with the variables conditioned on.
-#' @export
-#'
-#' @examples
-#' pv_dag("Drug A", "Bleeding") |>
-#'   add_confounder("Age", drug = "+", event = "+") |>
-#'   condition_on("Age")
-condition_on <- function(dag, name) {
-  unknown <- setdiff(name, dag$nodes$name)
-  if (length(unknown)) {
-    stop("Not in the DAG: ", toString(unknown), ".", call. = FALSE)
-  }
-  dag$nodes$conditioned[dag$nodes$name %in% name] <- TRUE
-  dag
-}

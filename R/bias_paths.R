@@ -7,9 +7,11 @@
 #' directly or through one of its consequences, and nothing else on it is.
 #'
 #' The signs along the path are multiplied, and reversed for each collider where
-#' "either" cause is enough to be selected (see [add_collider()]). A "positive"
+#' "either" cause is enough to be selected (see [add_collider()]), and again if
+#' the reports with the collider are excluded. A "positive"
 #' bias can create or inflate a signal and a "negative" one can hide it. The
-#' direction is "unclear" if an arrow has no sign. The DAG says nothing about the
+#' direction is "unclear" if an arrow has no sign, or if the analysis is stratified
+#' by a collider. The DAG says nothing about the
 #' size of a bias, or about which one prevails when they oppose each other.
 #'
 #' `Rd` and `Re` mean that a report has at least one drug and at least one event,
@@ -51,7 +53,7 @@ bias_paths <- function(dag, all = FALSE) {
 find_paths <- function(dag, strict = FALSE) {
   paths <- open_paths(
     dag$edges,
-    conditioned = dag$nodes$name[dag$nodes$conditioned],
+    conditioned = known_names(dag),
     start = paste0(dag$drug, "*"),
     end = paste0(dag$event, "*"),
     direct = if (strict) character() else c("Rd", "Re")
@@ -120,7 +122,26 @@ path_direction <- function(dag, path) {
   targets <- dag$edges$to[path]
   colliders <- targets[duplicated(targets)]
   either <- dag$nodes$selected_when[match(colliders, dag$nodes$name)] == "either"
-  if ((sum(signs == "-") + sum(either)) %% 2 == 0) "positive" else "negative"
+  excluded <- vapply(colliders, is_excluded, logical(1), dag = dag)
+  if (anyNA(excluded)) {
+    return("unclear")
+  }
+  if ((sum(signs == "-") + sum(either) + sum(excluded)) %% 2 == 0) "positive" else "negative"
+}
+
+# Whether a collider is open because it, or a consequence of it, is excluded. The
+# bias is then reversed. NA if the strata have opposite biases
+is_excluded <- function(dag, collider) {
+  consequences <- collider
+  while (length(more <- setdiff(dag$edges$to[dag$edges$from %in% consequences], consequences))) {
+    consequences <- c(consequences, more)
+  }
+  opened_by <- dag$nodes$conditioned & dag$nodes$name %in% setdiff(consequences, c("Rd", "Re"))
+  method <- unique(dag$nodes$method[opened_by] == "exclude")
+  if (any(dag$nodes$method[opened_by] == "stratify") || length(method) > 1) {
+    return(NA)
+  }
+  isTRUE(method)
 }
 
 # Keep the paths that are the shortest through at least one arrow, ignoring the
@@ -136,8 +157,11 @@ main_paths <- function(dag, paths) {
 }
 
 core_edges <- function(dag) {
-  core <- c(dag$drug, dag$event, paste0(c(dag$drug, dag$event), "*"), "Rd", "Re")
-  which(dag$edges$from %in% core & dag$edges$to %in% core)
+  which(dag$edges$from %in% core_names(dag) & dag$edges$to %in% core_names(dag))
+}
+
+core_names <- function(dag) {
+  c(dag$drug, dag$event, paste0(c(dag$drug, dag$event), "*"), "Rd", "Re")
 }
 
 # An arrow takes the colour of the shortest biasing path through it. It is black if

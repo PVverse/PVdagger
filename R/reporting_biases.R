@@ -48,8 +48,8 @@ add_measurement <- function(dag, name, absence = c("ambiguous", "informative")) 
 #' * Background dilution: another drug that causes another event makes the event
 #'   of interest rare in the background, and can inflate a signal.
 #'
-#' To see the effect of removing the reports with a competitor, use
-#' [condition_on()] on its measurement.
+#' To see the effect of removing the reports with a competitor, use [exclude()] on
+#' its measurement.
 #'
 #' @param dag A DAG created with [pv_dag()].
 #' @param name Character. The names of one or more competing drugs, or events.
@@ -67,7 +67,7 @@ add_measurement <- function(dag, name, absence = c("ambiguous", "informative")) 
 #' bias_paths(dag)
 #'
 #' # Without the reports of Drug B
-#' bias_paths(condition_on(dag, "Drug B*"))
+#' bias_paths(exclude(dag, "Drug B*"))
 add_drug_competition <- function(dag, name) {
   dag <- add_variable(dag, name, group = "Drug Competition Bias")
   dag <- add_measurement(dag, name)

@@ -38,8 +38,8 @@ can hide a signal.
 of interest rare in the background, and can inflate a signal.
 }
 
-To see the effect of removing the reports with a competitor, use
-\code{\link[=condition_on]{condition_on()}} on its measurement.
+To see the effect of removing the reports with a competitor, use \code{\link[=exclude]{exclude()}} on
+its measurement.
 }
 \examples{
 dag <- pv_dag("Drug A", "Bleeding") |>
@@ -49,5 +49,5 @@ dag <- pv_dag("Drug A", "Bleeding") |>
 bias_paths(dag)
 
 # Without the reports of Drug B
-bias_paths(condition_on(dag, "Drug B*"))
+bias_paths(exclude(dag, "Drug B*"))
 }

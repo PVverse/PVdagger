@@ -26,9 +26,11 @@ A path causes bias if it is open: every collider on it is conditioned on,
 directly or through one of its consequences, and nothing else on it is.
 
 The signs along the path are multiplied, and reversed for each collider where
-"either" cause is enough to be selected (see \code{\link[=add_collider]{add_collider()}}). A "positive"
+"either" cause is enough to be selected (see \code{\link[=add_collider]{add_collider()}}), and again if
+the reports with the collider are excluded. A "positive"
 bias can create or inflate a signal and a "negative" one can hide it. The
-direction is "unclear" if an arrow has no sign. The DAG says nothing about the
+direction is "unclear" if an arrow has no sign, or if the analysis is stratified
+by a collider. The DAG says nothing about the
 size of a bias, or about which one prevails when they oppose each other.
 
 \code{Rd} and \code{Re} mean that a report has at least one drug and at least one event,
