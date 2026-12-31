@@ -1,0 +1,200 @@
+#' Start a pharmacovigilance DAG
+#'
+#' Creates a DAG for a potential adverse drug reaction. The drug and the event
+#' define the causal inquiry, and both are always measured (`*`) and reported
+#' (`Rd` and `Re`). Use [add_variable()] and [add_arrow()] to extend it, and
+#' `plot()` to draw it.
+#'
+#' `Rd` and `Re` stand for a report having at least one drug and at least one
+#' event. They are drawn as squares because the data only contain such reports.
+#'
+#' @param drug,event Character. The names of the drug and of the event.
+#' @param scenario Character. What to show between drug and event: "inquiry"
+#'   (a question mark), "causal" (an arrow) or "non-causal" (no arrow).
+#'
+#' @return A `pv_dag` object: a list with a table of `nodes` and a table of
+#'   `edges`.
+#' @export
+#'
+#' @examples
+#' pv_dag("Drug A", "Bleeding")
+#'
+#' dag <- pv_dag("Drug A", "Bleeding") |>
+#'   add_variable("Age") |>
+#'   add_arrow("Age", c("Drug A", "Bleeding"), sign = "+")
+#' plot(dag, show = "causal")
+pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal")) {
+  scenario <- match.arg(scenario)
+  if (length(drug) != 1 || length(event) != 1) {
+    stop("`drug` and `event` must each be a single name.", call. = FALSE)
+  }
+  dag <- structure(
+    list(
+      drug = drug,
+      event = event,
+      scenario = scenario,
+      nodes = data.frame(
+        name = character(), role = character(),
+        conditioned = logical(), group = character()
+      ),
+      edges = data.frame(from = character(), to = character(), sign = character())
+    ),
+    class = "pv_dag"
+  )
+  measured <- paste0(c(drug, event), "*")
+  dag <- add_variable(dag, c(drug, event), group = "Causal Inquiry")
+  dag <- add_variable(dag, measured, role = "measurement", group = "Causal Inquiry")
+  dag <- add_variable(dag, c("Rd", "Re"), role = "reporting", conditioned = TRUE)
+  dag <- add_arrow(dag, c(drug, event), measured, sign = "+")
+  dag <- add_arrow(dag, measured, c("Rd", "Re"), sign = "+")
+  if (scenario != "non-causal") {
+    dag <- add_arrow(dag, drug, event, sign = if (scenario == "inquiry") "?" else "")
+  }
+  dag
+}
+
+#' Add variables and arrows to a DAG
+#'
+#' @param dag A DAG created with [pv_dag()].
+#' @param name Character. The names of one or more new variables.
+#' @param role Character. "construct" for a variable in the real world,
+#'   "measurement" for how it is recorded, or "reporting" for the reporting
+#'   process.
+#' @param conditioned Logical. Whether the variable is conditioned on. If so, it
+#'   is drawn as a square.
+#' @param group Character. The title of a box to draw the variables in. By
+#'   default they are not in a box.
+#' @param from,to Character. The variables that the arrows start from and point
+#'   to. They must already be in the DAG.
+#' @param sign Character. "+" or "-" for the direction of the effect, "?" for an
+#'   effect in question, or "" for no sign.
+#'
+#' @return The DAG with the new variables or arrows.
+#' @export
+#'
+#' @examples
+#' # M-bias: hospitalisation is conditioned on
+#' pv_dag("Drug A", "Bleeding", scenario = "non-causal") |>
+#'   add_variable(c("Frailty", "Genetics")) |>
+#'   add_variable("Hospitalised", conditioned = TRUE) |>
+#'   add_arrow("Frailty", c("Drug A", "Hospitalised"), sign = "+") |>
+#'   add_arrow("Genetics", c("Bleeding", "Hospitalised"), sign = "+")
+add_variable <- function(dag, name, role = c("construct", "measurement", "reporting"),
+                         conditioned = FALSE, group = "") {
+  role <- match.arg(role)
+  all_names <- c(dag$nodes$name, name)
+  if (anyDuplicated(all_names)) {
+    stop("Already in the DAG: ", toString(unique(all_names[duplicated(all_names)])), ".", call. = FALSE)
+  }
+  dag$nodes <- rbind(dag$nodes, data.frame(name, role, conditioned, group))
+  dag
+}
+
+#' @rdname add_variable
+#' @export
+add_arrow <- function(dag, from, to, sign = "") {
+  unknown <- setdiff(c(from, to), dag$nodes$name)
+  if (length(unknown)) {
+    stop("Not in the DAG: ", toString(unknown), ". Use add_variable() first.", call. = FALSE)
+  }
+  if (!all(sign %in% c("+", "-", "?", ""))) {
+    stop("`sign` must be \"+\", \"-\", \"?\" or \"\".", call. = FALSE)
+  }
+  dag$edges <- rbind(dag$edges, data.frame(from, to, sign))
+  if (anyDuplicated(dag$edges[c("from", "to")])) {
+    stop("There is already an arrow between these variables.", call. = FALSE)
+  }
+  if (has_cycle(dag$edges)) {
+    stop("This arrow would create a cycle.", call. = FALSE)
+  }
+  dag
+}
+
+# Repeatedly drop arrows from variables that nothing points to: only a cycle is left
+has_cycle <- function(edges) {
+  while (nrow(edges) > 0) {
+    keep <- edges$from %in% edges$to
+    if (all(keep)) {
+      return(TRUE)
+    }
+    edges <- edges[keep, ]
+  }
+  FALSE
+}
+
+#' Draw a pharmacovigilance DAG
+#'
+#' @param x A DAG created with [pv_dag()].
+#' @param show Character. How much to draw: "causal" for the constructs only,
+#'   "measurement" to add how they are measured, or "reporting" (the default)
+#'   for everything.
+#' @param rankdir Character. The direction of the layout: "LR" for left to right
+#'   or "TB" for top to bottom.
+#' @param ... Not used.
+#'
+#' @return `plot()` returns the drawing, a `DiagrammeR` widget.
+#' @export
+#'
+#' @examples
+#' plot(pv_dag("Drug A", "Bleeding"), show = "measurement")
+plot.pv_dag <- function(x, show = c("reporting", "measurement", "causal"), rankdir = "LR", ...) {
+  grViz(as_dot(x, match.arg(show), rankdir))
+}
+
+#' @export
+print.pv_dag <- function(x, ...) {
+  print(plot(x))
+  invisible(x)
+}
+
+# Translate a DAG into Graphviz code
+as_dot <- function(dag, show, rankdir) {
+  quoted <- function(x) paste0("'", escape_quotes(x), "'")
+  same_rank <- function(x) {
+    if (length(x)) paste0("{ rank = same; ", paste(quoted(x), collapse = "; "), " }")
+  }
+
+  layers <- c("construct", "measurement", "reporting")
+  shown <- layers[seq_len(match(show, c("causal", "measurement", "reporting")))]
+  nodes <- dag$nodes[dag$nodes$role %in% shown, ]
+  edges <- dag$edges
+  edges$color <- ifelse(edges$sign == "?", "lightgrey", "black")
+  edges$style <- ifelse(edges$to %in% c("Rd", "Re"), "dashed", "solid")
+  if (dag$scenario == "non-causal") {
+    # An invisible arrow keeps the event to the right of the drug
+    edges <- rbind(edges, data.frame(
+      from = dag$drug, to = dag$event, sign = "", color = "black", style = "invis"
+    ))
+  }
+  edges <- edges[edges$from %in% nodes$name & edges$to %in% nodes$name, ]
+
+  colors <- c(construct = "brown", measurement = "orange", reporting = "pink")
+  node_lines <- paste0(
+    quoted(nodes$name), " [shape = ", ifelse(nodes$conditioned, "square", "ellipse"),
+    ", color = ", colors[nodes$role], "]"
+  )
+  edge_lines <- paste0(
+    quoted(edges$from), " -> ", quoted(edges$to), " [label = ", quoted(edges$sign),
+    ", color = ", edges$color, ", style = ", edges$style, "]"
+  )
+  boxes <- setdiff(unique(nodes$group), "")
+  box_lines <- vapply(seq_along(boxes), function(i) {
+    paste0(
+      "subgraph cluster_", i, " { style = bold; labeljust = l; color = ",
+      if (i == 1) "lemonchiffon1" else "lightgrey", "; label = ", quoted(boxes[i]), ";\n",
+      paste(node_lines[nodes$group == boxes[i]], collapse = "\n"), " }"
+    )
+  }, character(1))
+
+  paste(c(
+    "digraph DAG {",
+    paste0("graph [layout = dot, newrank = true, rankdir = ", rankdir, "]"),
+    "node [style = filled, fillcolor = white, penwidth = 3]",
+    box_lines,
+    node_lines[nodes$group == ""],
+    edge_lines,
+    same_rank(intersect(paste0(c(dag$drug, dag$event), "*"), nodes$name)),
+    same_rank(intersect(c("Rd", "Re"), nodes$name)),
+    "}"
+  ), collapse = "\n")
+}

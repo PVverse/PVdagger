@@ -1,0 +1,53 @@
+arrows <- function(dag) paste(dag$edges$from, dag$edges$to, sep = " -> ")
+
+test_that("the drug and event are always measured and reported", {
+  dag <- pv_dag("D", "E")
+  expect_equal(dag$nodes$name, c("D", "E", "D*", "E*", "Rd", "Re"))
+  expect_setequal(arrows(dag), c("D -> D*", "E -> E*", "D* -> Rd", "E* -> Re", "D -> E"))
+})
+
+test_that("scenario sets the arrow between drug and event", {
+  drug_event_sign <- function(scenario) {
+    dag <- pv_dag("D", "E", scenario)
+    dag$edges$sign[arrows(dag) == "D -> E"]
+  }
+  expect_equal(drug_event_sign("inquiry"), "?")
+  expect_equal(drug_event_sign("causal"), "")
+  expect_length(drug_event_sign("non-causal"), 0)
+  expect_error(pv_dag("D", "E", "Causal"), "should be one of")
+})
+
+test_that("variables and arrows can be added", {
+  dag <- pv_dag("D", "E") |>
+    add_variable("Age", conditioned = TRUE) |>
+    add_arrow("Age", c("D", "E"), sign = c("+", "-"))
+  expect_true(dag$nodes$conditioned[dag$nodes$name == "Age"])
+  expect_equal(dag$edges$sign[dag$edges$from == "Age"], c("+", "-"))
+})
+
+test_that("mistakes give clear errors", {
+  dag <- pv_dag("D", "E")
+  expect_error(pv_dag(c("D", "D2"), "E"), "single name")
+  expect_error(pv_dag("D", "D"), "Already in the DAG: D")
+  expect_error(add_variable(dag, "D"), "Already in the DAG: D")
+  expect_error(add_arrow(dag, "Agee", "D"), "Not in the DAG: Agee")
+  expect_error(add_arrow(dag, "D", "Re", sign = "plus"), "`sign` must be")
+  expect_error(add_arrow(dag, "D", "D*"), "already an arrow")
+  expect_error(add_arrow(dag, "E", "D"), "cycle")
+  expect_error(add_arrow(dag, "D", "D"), "cycle")
+})
+
+test_that("show chooses the layers to draw", {
+  dag <- pv_dag("D", "E")
+  drawn <- function(show) plot(dag, show = show)$x$diagram
+  expect_s3_class(plot(dag), "grViz")
+  expect_match(drawn("reporting"), "\"Rd\"")
+  expect_match(drawn("measurement"), "\"D*\"", fixed = TRUE)
+  expect_no_match(drawn("measurement"), "\"Rd\"")
+  expect_no_match(drawn("causal"), "\"D*\"", fixed = TRUE)
+})
+
+test_that("special characters in names are kept", {
+  diagram <- plot(pv_dag("Drug A", "Crohn's"))$x$diagram
+  expect_match(diagram, "\"Drug A\" -> \"Crohn&#39;s\"", fixed = TRUE)
+})

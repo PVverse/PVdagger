@@ -37,10 +37,9 @@ This is how to draw the causal inquiry, together with the two possible scenarios
 
 ```{r example, results="hide"}
 library(PVdagger)
-create_dag("D","E", scenario ="inquiry")
+create_dag("D", "E", scenario = "inquiry")
 create_dag("D", "E", scenario = "causal")
 create_dag("D", "E", scenario = "non-causal")
-
 ```
 ![""](man/figures/D_E_inquiry.png)
 ![""](man/figures/D_E_causal.png)
@@ -49,12 +48,20 @@ create_dag("D", "E", scenario = "non-causal")
 This is how to draw confounders and colliders
 
 ```{r, results="hide"}
-create_dag("D", "E", label_inquiry = "", scenario = "non-causal",
-           confounder_path = list(nodes = c("C"), signs = c("",""),
-                                  label=""))
-create_dag("D", "E", label_inquiry = "", scenario = "non-causal",
-           collider_path = list(nodes = c("F"), signs = c("",""),
-                                label=""))
+create_dag("D", "E",
+  label_inquiry = "", scenario = "non-causal",
+  confounder_path = list(
+    nodes = c("C"), signs = c("", ""),
+    label = ""
+  )
+)
+create_dag("D", "E",
+  label_inquiry = "", scenario = "non-causal",
+  collider_path = list(
+    nodes = c("F"), signs = c("", ""),
+    label = ""
+  )
+)
 ```
 
 ![""](man/figures/confounder.png)
@@ -62,14 +69,20 @@ create_dag("D", "E", label_inquiry = "", scenario = "non-causal",
 This is how to add measurements and draw ascertainment bias
 
 ```{r, results="hide"}
-create_dag("D", "E", scenario = "inquiry", add_measurements = TRUE,
-           label_inquiry ="")
-create_dag("D", "E", scenario = "non-causal", add_measurements = TRUE,
-           ascertainment_drug = "",
-           label_inquiry ="")
-create_dag("D", "E", scenario = "non-causal", add_measurements = TRUE,
-           ascertainment_event = "",
-           label_inquiry ="")
+create_dag("D", "E",
+  scenario = "inquiry", add_measurements = TRUE,
+  label_inquiry = ""
+)
+create_dag("D", "E",
+  scenario = "non-causal", add_measurements = TRUE,
+  ascertainment_drug = "",
+  label_inquiry = ""
+)
+create_dag("D", "E",
+  scenario = "non-causal", add_measurements = TRUE,
+  ascertainment_event = "",
+  label_inquiry = ""
+)
 ```
 
 ![""](man/figures/measurement.png)
@@ -78,16 +91,20 @@ create_dag("D", "E", scenario = "non-causal", add_measurements = TRUE,
 This is how to add reporting
 
 ```{r, results="hide"}
-create_dag("D", "E", scenario = "inquiry", add_measurements = TRUE, add_reporting = TRUE,
-           label_inquiry ="")
+create_dag("D", "E",
+  scenario = "inquiry", add_measurements = TRUE, add_reporting = TRUE,
+  label_inquiry = ""
+)
 ```
 ![""](man/figures/reporting.png)
 This is how to add reporting biases
 
 ```{r, results="hide"}
-create_dag("D", "E", scenario = "non-causal",notoriety_bias = "Notoriety", add_measurements = TRUE,
-           label_inquiry ="Causal Inquiry",drug_competition_bias = "D2",
-           event_competition_bias="E2",
-           background_dilution =  list(drug="D3",event="E3"))
+create_dag("D", "E",
+  scenario = "non-causal", notoriety_bias = "Notoriety", add_measurements = TRUE,
+  label_inquiry = "Causal Inquiry", drug_competition_bias = "D2",
+  event_competition_bias = "E2",
+  background_dilution = list(drug = "D3", event = "E3")
+)
 ```
 ![""](man/figures/reporting_biases.png)

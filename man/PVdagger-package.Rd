@@ -22,6 +22,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Michele Fusaroli \email{michele.fusaroli@who-umc.org}
   \item Joseph Mitchell
   \item Annette Rudolph
   \item Elena Rocca
