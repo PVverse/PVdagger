@@ -157,6 +157,7 @@ has_cycle <- function(edges) {
 #'   for everything.
 #' @param rankdir Character. The direction of the layout: "LR" for left to right
 #'   or "TB" for top to bottom.
+#' @param legend Logical. Whether to add a legend of the colours and shapes drawn.
 #' @param ... Not used.
 #'
 #' @return `plot()` returns the drawing, a `DiagrammeR` widget.
@@ -164,8 +165,10 @@ has_cycle <- function(edges) {
 #'
 #' @examples
 #' plot(pv_dag("Drug A", "Bleeding"), show = "measurement")
-plot.pv_dag <- function(x, show = c("reporting", "measurement", "causal"), rankdir = "LR", ...) {
-  grViz(as_dot(x, match.arg(show), rankdir))
+#' plot(pv_dag("Drug A", "Bleeding"), legend = TRUE)
+plot.pv_dag <- function(x, show = c("reporting", "measurement", "causal"), rankdir = "LR",
+                        legend = FALSE, ...) {
+  grViz(as_dot(x, match.arg(show), rankdir, legend))
 }
 
 #' @export
@@ -190,8 +193,41 @@ method_style <- function(nodes) {
   ))
 }
 
+# A table of the symbols that are in the drawing, as an HTML-like label
+legend_node <- function(nodes, edges) {
+  surrogate <- nodes$surrogate_of != ""
+  circle <- "&#9679;"
+  square <- "&#9633;"
+  arrow <- "&#8594;"
+  rows <- as.data.frame(rbind(
+    c(circle, "brown", "Real world", any(nodes$role == "construct" & !surrogate)),
+    c(circle, "peru", "Surrogate", any(surrogate)),
+    c(circle, "orange", "Record", any(nodes$role == "measurement")),
+    c(circle, "pink", "Reporting process", any(nodes$role == "reporting")),
+    c(square, "black", "Conditioned on", any(nodes$conditioned)),
+    c(arrow, "crimson", "Positive bias", "crimson" %in% edges$color),
+    c(arrow, "blue", "Negative bias", "blue" %in% edges$color),
+    c(arrow, "black", "No bias, or unclear direction", "black" %in% edges$color),
+    c("?", "black", "Effect in question", "?" %in% edges$sign),
+    c("+/-", "black", "No sign given", "+/-" %in% edges$sign)
+  ))
+  names(rows) <- c("symbol", "color", "text", "drawn")
+  rows <- rows[rows$drawn == "TRUE", ]
+  paste0(
+    "'legend of the DAG' [shape = plaintext, style = solid, label = <",
+    "<TABLE BORDER='1' COLOR='lightgrey' CELLBORDER='0' CELLSPACING='0'>",
+    "<TR><TD COLSPAN='2' ALIGN='LEFT'><B>Legend</B></TD></TR>",
+    paste0(
+      "<TR><TD><FONT COLOR='", rows$color, "'><B>", rows$symbol, "</B></FONT></TD>",
+      "<TD ALIGN='LEFT'>", rows$text, "</TD></TR>",
+      collapse = ""
+    ),
+    "</TABLE>>]"
+  )
+}
+
 # Translate a DAG into Graphviz code
-as_dot <- function(dag, show, rankdir) {
+as_dot <- function(dag, show, rankdir, legend = FALSE) {
   quoted <- function(x) paste0("'", escape_quotes(x), "'")
   same_rank <- function(x) {
     if (length(x)) paste0("{ rank = same; ", paste(quoted(x), collapse = "; "), " }")
@@ -246,6 +282,7 @@ as_dot <- function(dag, show, rankdir) {
     edge_lines,
     same_rank(nodes$name[nodes$role == "measurement" & endsWith(nodes$name, "*")]),
     same_rank(intersect(c("Rd", "Re"), nodes$name)),
+    if (legend) legend_node(nodes, edges[edges$style != "invis", ]),
     "}"
   ), collapse = "\n")
 }

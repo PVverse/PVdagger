@@ -4,7 +4,13 @@
 \alias{plot.pv_dag}
 \title{Draw a pharmacovigilance DAG}
 \usage{
-\method{plot}{pv_dag}(x, show = c("reporting", "measurement", "causal"), rankdir = "LR", ...)
+\method{plot}{pv_dag}(
+  x,
+  show = c("reporting", "measurement", "causal"),
+  rankdir = "LR",
+  legend = FALSE,
+  ...
+)
 }
 \arguments{
 \item{x}{A DAG created with \code{\link[=pv_dag]{pv_dag()}}.}
@@ -15,6 +21,8 @@ for everything.}
 
 \item{rankdir}{Character. The direction of the layout: "LR" for left to right
 or "TB" for top to bottom.}
+
+\item{legend}{Logical. Whether to add a legend of the colours and shapes drawn.}
 
 \item{...}{Not used.}
 }
@@ -38,4 +46,5 @@ gold and "by stratum" after \code{\link[=stratify_by]{stratify_by()}}, and pale 
 }
 \examples{
 plot(pv_dag("Drug A", "Bleeding"), show = "measurement")
+plot(pv_dag("Drug A", "Bleeding"), legend = TRUE)
 }
