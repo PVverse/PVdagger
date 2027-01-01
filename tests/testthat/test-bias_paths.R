@@ -156,6 +156,11 @@ test_that("excluding an incomplete record can amplify the bias", {
   expect_match(bias_paths(exclude(dag, "C*"))$note, "may be amplified")
 })
 
+test_that("restricting to a record that can be wrong can amplify the bias", {
+  dag <- add_confounder(no_effect, "C", "+", "+") |> add_measurement("C")
+  expect_gt(exact_odds_ratio(restrict_to(dag, "C*")), exact_odds_ratio(dag))
+})
+
 # d-separation by another method: connect the parents of each variable that is an
 # ancestor of those of interest, drop the ones conditioned on, and look for a link
 separated <- function(edges, conditioned, start, end) {
