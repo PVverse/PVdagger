@@ -2,8 +2,8 @@
 #'
 #' Marks variables that are already in the DAG as conditioned on, as if they were
 #' perfectly known. They are drawn as rectangles. To describe how an analysis
-#' conditions on what is recorded, use [restrict_to()], [exclude()] or
-#' [stratify_by()].
+#' conditions on what is recorded, use [restrict_to()], [exclude()],
+#' [stratify_by()] or [adjust_for()].
 #'
 #' Conditioning on a confounder removes the bias it causes. Conditioning on a
 #' collider causes bias, and conditioning on a mediator hides part of the causal
@@ -23,13 +23,15 @@ condition_on <- function(dag, name) {
   set_conditioned(dag, name, method = "")
 }
 
-#' Restrict to, exclude or stratify by what is recorded
+#' Restrict to, exclude, stratify by or adjust for what is recorded
 #'
-#' Three ways to condition on a measurement, such as "Migraine*":
+#' Four ways to condition on a measurement, such as "Migraine*":
 #' * `restrict_to()` keeps only the reports that record it.
 #' * `exclude()` removes the reports that record it.
-#' * `stratify_by()` analyses the reports with and without it separately, or
-#'   adjusts for it, for example in a regression with an interaction.
+#' * `stratify_by()` analyses the reports with and without it separately, with one
+#'   result for each.
+#' * `adjust_for()` pools the reports with and without it in one adjusted result,
+#'   for example with Mantel-Haenszel or a regression.
 #'
 #' None of them is certain to remove a bias. What is recorded is usually true, but
 #' can be wrong or lack details, such as severity. What is not recorded may still be
@@ -40,8 +42,8 @@ condition_on <- function(dag, name) {
 #'   the reports that record it. Among the others, users of the drug may still
 #'   have the indication while users of other drugs do not, so excluding, or
 #'   pooling the strata, can even amplify the bias.
-#' * Confounding by a variable recorded reliably, such as sex: stratify, which
-#'   keeps all the reports.
+#' * Confounding by a variable recorded reliably, such as sex: stratify or adjust,
+#'   which keep all the reports. Stratify if the effect may differ between strata.
 #' * Competition and background dilution: exclude the competitor. These biases
 #'   come from what is recorded, so its absence is not a problem. Other competitors
 #'   remain. If the competitor is also a confounder, for example a co-prescribed
@@ -87,6 +89,12 @@ exclude <- function(dag, name) {
 #' @export
 stratify_by <- function(dag, name) {
   set_conditioned(dag, name, method = "stratify")
+}
+
+#' @rdname restrict_to
+#' @export
+adjust_for <- function(dag, name) {
+  set_conditioned(dag, name, method = "adjust")
 }
 
 set_conditioned <- function(dag, name, method) {

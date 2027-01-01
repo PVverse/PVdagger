@@ -17,8 +17,8 @@ The DAG with the variables conditioned on.
 \description{
 Marks variables that are already in the DAG as conditioned on, as if they were
 perfectly known. They are drawn as rectangles. To describe how an analysis
-conditions on what is recorded, use \code{\link[=restrict_to]{restrict_to()}}, \code{\link[=exclude]{exclude()}} or
-\code{\link[=stratify_by]{stratify_by()}}.
+conditions on what is recorded, use \code{\link[=restrict_to]{restrict_to()}}, \code{\link[=exclude]{exclude()}},
+\code{\link[=stratify_by]{stratify_by()}} or \code{\link[=adjust_for]{adjust_for()}}.
 }
 \details{
 Conditioning on a confounder removes the bias it causes. Conditioning on a

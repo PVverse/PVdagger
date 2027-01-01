@@ -93,7 +93,7 @@ add_variable <- function(dag, name, role = c("construct", "measurement", "report
   if (anyDuplicated(all_names)) {
     stop("Already in the DAG: ", toString(unique(all_names[duplicated(all_names)])), ".", call. = FALSE)
   }
-  # Set by add_measurement(), by restrict_to(), exclude() and stratify_by(), and by
+  # Set by add_measurement(), by restrict_to() and the other methods, and by
   # add_surrogate()
   absence <- "ambiguous"
   method <- surrogate_of <- ""
@@ -143,8 +143,9 @@ has_cycle <- function(edges) {
 #' biasing paths takes the colour of the shortest one.
 #'
 #' Variables that are conditioned on are rectangles. They are gold and say "only
-#' with" after [restrict_to()], grey and "only without" after [exclude()], and half
-#' gold and "by stratum" after [stratify_by()].
+#' with" after [restrict_to()], grey and "only without" after [exclude()], half
+#' gold and "by stratum" after [stratify_by()], and pale gold and "adjusted" after
+#' [adjust_for()].
 #'
 #' @param x A DAG created with [pv_dag()].
 #' @param show Character. How much to draw: "causal" for the constructs only,
@@ -169,12 +170,16 @@ print.pv_dag <- function(x, ...) {
   invisible(x)
 }
 
-# How restrict_to(), exclude() and stratify_by() change the look of the nodes
+# How restrict_to(), exclude(), stratify_by() and adjust_for() change the look of the nodes
 method_style <- function(nodes) {
-  text <- c(restrict = "only with", exclude = "only without", stratify = "by stratum")
+  text <- c(
+    restrict = "only with", exclude = "only without",
+    stratify = "by stratum", adjust = "adjusted"
+  )
   fill <- c(
     restrict = "fillcolor = gold", exclude = "fillcolor = lightgrey",
-    stratify = "style = striped, fillcolor = 'gold:white'"
+    stratify = "style = striped, fillcolor = 'gold:white'",
+    adjust = "fillcolor = lightgoldenrod1"
   )
   ifelse(nodes$method == "", "", paste0(
     ", label = '", escape_quotes(nodes$name), "\\n", text[nodes$method], "', ", fill[nodes$method]

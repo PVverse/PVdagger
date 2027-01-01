@@ -32,7 +32,7 @@ The signs along the path are multiplied, and reversed for each collider where
 the reports with the collider are excluded. A "positive"
 bias can create or inflate a signal and a "negative" one can hide it. The
 direction is "unclear" if an arrow has no sign, or if the analysis is stratified
-by a collider. The DAG says nothing about the
+by a collider or adjusted for it. The DAG says nothing about the
 size of a bias, or about which one prevails when they oppose each other.
 
 \code{Rd} and \code{Re} mean that a report has at least one drug and at least one event,

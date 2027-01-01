@@ -8,6 +8,7 @@ test_that("no method is certain to work if the absence of a record is ambiguous"
   expect_equal(biases(restrict_to(dag, "Migraine*")), "positive")
   expect_equal(biases(exclude(dag, "Migraine*")), "positive")
   expect_equal(biases(stratify_by(dag, "Migraine*")), "positive")
+  expect_equal(biases(adjust_for(dag, "Migraine*")), "positive")
 })
 
 test_that("every method can work if the absence of a record is informative", {
@@ -15,7 +16,7 @@ test_that("every method can work if the absence of a record is informative", {
     add_confounder("Sex", drug = "+", event = "+") |>
     add_measurement("Sex", absence = "informative")
   expect_equal(notes(restrict_to(dag, "Sex*")), "closed only if Sex* is always true")
-  for (method in list(exclude, stratify_by)) {
+  for (method in list(exclude, stratify_by, adjust_for)) {
     expect_equal(notes(method(dag, "Sex*")), "closed only if Sex* is recorded without errors")
   }
   expect_length(biases(condition_on(dag, "Sex")), 0)
@@ -39,6 +40,7 @@ test_that("conditioning on a collider depends on the method", {
   expect_equal(biases(restrict_to(dag, "F*")), "negative")
   expect_equal(biases(exclude(dag, "F*")), "positive")
   expect_equal(biases(stratify_by(dag, "F*")), "unclear")
+  expect_equal(biases(adjust_for(dag, "F*")), "unclear")
 })
 
 test_that("only variables other than the drug and event can be conditioned on", {
@@ -58,6 +60,10 @@ test_that("bias_paths() notes what a record does to the bias", {
   expect_equal(
     notes(stratify_by(dag, "Migraine*")),
     c(paste0(ambiguous, ", so use only the stratum that records it"), "")
+  )
+  expect_equal(
+    notes(adjust_for(dag, "Migraine*")),
+    c(paste0(ambiguous, ", and adjusting pools the reports with and without it"), "")
   )
   expect_equal(notes(restrict_to(dag, "Migraine*")), c("closed only if Migraine* is always true", ""))
 })
@@ -79,7 +85,7 @@ test_that("restricting to a surrogate works only if it is specific", {
     notes(restrict_to(dag, "Lithium*")),
     "closed only if Lithium is specific to Bipolar disorder and Lithium* is always true"
   )
-  for (method in list(exclude, stratify_by)) {
+  for (method in list(exclude, stratify_by, adjust_for)) {
     paths <- bias_paths(method(dag, "Lithium*"))
     expect_equal(paths$bias, "positive")
     expect_match(paths$note, "the absence of Lithium* is ambiguous", fixed = TRUE)
@@ -138,5 +144,9 @@ test_that("the drawing tells how a record is conditioned on", {
   expect_equal(
     node(stratify_by(dag, "A*")),
     "\"A*\" [shape = box, color = orange, label = \"A*\\nby stratum\", style = striped, fillcolor = \"gold:white\"]"
+  )
+  expect_equal(
+    node(adjust_for(dag, "A*")),
+    "\"A*\" [shape = box, color = orange, label = \"A*\\nadjusted\", fillcolor = lightgoldenrod1]"
   )
 })

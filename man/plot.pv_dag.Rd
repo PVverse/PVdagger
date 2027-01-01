@@ -29,8 +29,9 @@ biasing paths takes the colour of the shortest one.
 }
 \details{
 Variables that are conditioned on are rectangles. They are gold and say "only
-with" after \code{\link[=restrict_to]{restrict_to()}}, grey and "only without" after \code{\link[=exclude]{exclude()}}, and half
-gold and "by stratum" after \code{\link[=stratify_by]{stratify_by()}}.
+with" after \code{\link[=restrict_to]{restrict_to()}}, grey and "only without" after \code{\link[=exclude]{exclude()}}, half
+gold and "by stratum" after \code{\link[=stratify_by]{stratify_by()}}, and pale gold and "adjusted" after
+\code{\link[=adjust_for]{adjust_for()}}.
 }
 \examples{
 plot(pv_dag("Drug A", "Bleeding"), show = "measurement")
