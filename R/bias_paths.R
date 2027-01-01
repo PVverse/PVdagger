@@ -144,27 +144,42 @@ path_note <- function(dag, path) {
   targets <- dag$edges$to[path]
   colliders <- targets[duplicated(targets)]
   variables <- setdiff(path_nodes(dag, path), c(core_names(dag), colliders))
-  surrogates <- dag$nodes$name[dag$nodes$surrogate_of %in% variables]
-  records <- dag$nodes[dag$nodes$conditioned &
-    dag$nodes$name %in% paste0(c(variables, surrogates), "*"), ]
-  notes <- vapply(seq_len(nrow(records)), function(i) {
-    record <- records$name[i]
-    name <- sub("\\*$", "", record)
-    if (records$method[i] == "restrict" && !name %in% variables) {
-      stands_for <- dag$nodes$surrogate_of[dag$nodes$name == name]
-      paste("closed only if", name, "is specific to", stands_for, "and", record, "is always true")
-    } else if (records$method[i] == "restrict") {
-      paste("closed only if", record, "is always true")
-    } else if (records$absence[i] == "informative") {
+  notes <- vapply(dag$nodes$name[dag$nodes$conditioned], function(record) {
+    node <- dag$nodes[dag$nodes$name == record, ]
+    records <- combined_records(dag, record)
+    told <- intersect(variables, Reduce(intersect, lapply(records, told_by, dag = dag)))
+    if (length(told) == 0) {
+      ""
+    } else if (node$method == "restrict") {
+      names <- sub("\\*$", "", records)
+      paste("closed only if", paste0(
+        ifelse(names %in% told, "", paste(names, "is specific to", told[1], "and ")),
+        records, " is always true",
+        collapse = " and "
+      ))
+    } else if (node$absence == "informative") {
       paste("closed only if", record, "is recorded without errors")
     } else {
       paste0(
         "may be amplified: the absence of ", record, " is ambiguous",
-        if (records$method[i] == "stratify") ", so use only the stratum that records it"
+        if (node$method == "stratify") ", so use only the stratum that records it"
       )
     }
   }, character(1))
-  paste(notes, collapse = "; ")
+  paste(notes[notes != ""], collapse = "; ")
+}
+
+# The records that a composite combines, or the record itself
+combined_records <- function(dag, record) {
+  causes <- dag$edges$from[dag$edges$to == record]
+  records <- causes[dag$nodes$role[match(causes, dag$nodes$name)] == "measurement"]
+  if (length(records)) records else record
+}
+
+# The variable that a record measures and, if it is a surrogate, the one it stands for
+told_by <- function(dag, record) {
+  measured <- dag$edges$from[dag$edges$to == record & paste0(dag$edges$from, "*") == record]
+  c(measured, dag$nodes$surrogate_of[dag$nodes$name %in% measured])
 }
 
 # Whether a collider is open because it, or a consequence of it, is excluded. The

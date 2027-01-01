@@ -85,3 +85,37 @@ test_that("restricting to a surrogate works only if it is specific", {
     expect_match(paths$note, "the absence of Lithium* is ambiguous", fixed = TRUE)
   }
 })
+
+test_that("restricting to a composite works only if every record tells the same variable", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder("Bipolar disorder", drug = "+", event = "+") |>
+    add_measurement("Bipolar disorder") |>
+    add_surrogate("Lithium", of = "Bipolar disorder") |>
+    add_composite("Either", of = c("Bipolar disorder*", "Lithium*"))
+  expect_equal(notes(restrict_to(dag, "Either")), paste(
+    "closed only if Bipolar disorder* is always true and",
+    "Lithium is specific to Bipolar disorder and Lithium* is always true"
+  ))
+  expect_match(notes(exclude(dag, "Either")), "the absence of Either is ambiguous")
+
+  # Also when both are on the path
+  chain <- pv_dag("D", "E") |>
+    add_variable(c("A", "B")) |>
+    add_arrow("A", c("D", "B"), sign = "+") |>
+    add_arrow("B", "E", sign = "+") |>
+    add_measurement(c("A", "B")) |>
+    add_composite("Either", of = c("A*", "B*")) |>
+    restrict_to("Either")
+  expect_false(any(grepl("closed", notes(chain))))
+})
+
+test_that("restricting to a composite of different variables causes collider bias", {
+  dag <- pv_dag("D", "E") |>
+    add_variable(c("A", "B")) |>
+    add_arrow("A", "D", sign = "+") |>
+    add_arrow("B", "E", sign = "+") |>
+    add_measurement(c("A", "B")) |>
+    add_composite("Either", of = c("A*", "B*"))
+  expect_length(biases(dag), 0)
+  expect_equal(biases(restrict_to(dag, "Either")), "negative")
+})
