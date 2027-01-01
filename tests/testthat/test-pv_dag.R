@@ -72,3 +72,27 @@ test_that("unsigned arrows are +/-, and only the + to Rd and Re is not drawn", {
   expect_equal(drawn(pv_dag("D", "E", scenario = "causal"), "\"D\" -> \"E\""), "")
   expect_equal(dag$edges$sign[dag$edges$from == "D*"], "+")
 })
+
+test_that("the legend explains only what is drawn", {
+  texts <- c(
+    "Real world", "Surrogate", "Record", "Reporting process", "Conditioned on",
+    "Positive bias", "Negative bias", "No bias, or unclear direction",
+    "Effect in question", "No sign given"
+  )
+  explained <- function(dag, ...) {
+    diagram <- plot(dag, legend = TRUE, ...)$x$diagram
+    texts[vapply(texts, grepl, logical(1), x = diagram, fixed = TRUE)]
+  }
+  dag <- pv_dag("D", "E")
+  expect_no_match(plot(dag)$x$diagram, "Legend")
+  expect_equal(explained(dag), texts[c(1, 3, 4, 5, 8, 9)])
+  expect_equal(explained(dag, show = "causal"), texts[c(1, 9)])
+  expect_equal(explained(pv_dag("D", "E", scenario = "non-causal"), show = "causal"), texts[1])
+
+  dag <- dag |>
+    add_confounder("A", drug = "+", event = "+") |>
+    add_confounder("B", drug = "+", event = "-") |>
+    add_confounder("C") |>
+    add_surrogate("S", of = "A")
+  expect_equal(explained(dag), texts)
+})
