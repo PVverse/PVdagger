@@ -41,10 +41,26 @@ plot(x, show = c("reporting", "measurement", "causal"), rankdir = "LR", ...)
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns the
 drawing, a `DiagrammeR` widget.
 
+## Details
+
+Arrows with no sign are marked "+/-". The "+" of the arrows to `Rd` and
+`Re` is not drawn, as reporting a drug always means that a drug is
+reported.
+
+Variables that are conditioned on are rectangles. They are gold and say
+"only with" after
+[`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
+grey and "only without" after
+[`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
+half gold and "by stratum" after
+[`stratify_by()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
+and pale gold and "adjusted" after
+[`adjust_for()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md).
+
 ## Examples
 
 ``` r
 plot(pv_dag("Drug A", "Bleeding"), show = "measurement")
 
-{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nsubgraph cluster_1 { style = bold; labeljust = l; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug A\" [shape = ellipse, color = brown]\n\"Bleeding\" [shape = ellipse, color = brown]\n\"Drug A*\" [shape = ellipse, color = orange]\n\"Bleeding*\" [shape = ellipse, color = orange] }\n\"Drug A\" -> \"Drug A*\" [label = \"+\", color = black, style = solid]\n\"Bleeding\" -> \"Bleeding*\" [label = \"+\", color = black, style = solid]\n\"Drug A\" -> \"Bleeding\" [label = \"?\", color = lightgrey, style = solid]\n{ rank = same; \"Drug A*\"; \"Bleeding*\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}
+{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug A\" [shape = ellipse, color = brown]\n\"Bleeding\" [shape = ellipse, color = brown]\n\"Drug A*\" [shape = ellipse, color = orange]\n\"Bleeding*\" [shape = ellipse, color = orange] }\n\"Drug A\" -> \"Drug A*\" [headlabel = \"+\", color = black, style = solid]\n\"Bleeding\" -> \"Bleeding*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug A\" -> \"Bleeding\" [headlabel = \"?\", color = lightgrey, style = solid]\n{ rank = same; \"Drug A*\"; \"Bleeding*\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}
 ```

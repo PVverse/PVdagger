@@ -143,5 +143,6 @@ create_dag("D", "E",
 - [`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
   [`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
   [`stratify_by()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
-  : Restrict to, exclude or stratify by what is recorded
+  [`adjust_for()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
+  : Restrict to, exclude, stratify by or adjust for what is recorded
 

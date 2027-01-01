@@ -90,10 +90,10 @@ its measurement.</p>
 <span class="r-in"><span>  <span class="fu">add_event_competition</span><span class="op">(</span><span class="st">"Rash"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">add_background_dilution</span><span class="op">(</span><span class="st">"Drug C"</span>, <span class="st">"Nausea"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                         path</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                      Drug A* &lt;- Drug A -&gt; Rash -&gt; Rash* -&gt; Re &lt;- Bleeding*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                Drug A* -&gt; Rd &lt;- Drug B* &lt;- Drug B -&gt; Bleeding -&gt; Bleeding*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Drug A* -&gt; Rd &lt;- Drug C* &lt;- Drug C -&gt; Nausea -&gt; Nausea* -&gt; Re &lt;- Bleeding*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                        path</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     Drug A* &lt;- Drug A -&gt; Rash -&gt; Rash* -&gt; Any event reported &lt;- Bleeding*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                Drug A* -&gt; Any drug reported &lt;- Drug B* &lt;- Drug B -&gt; Bleeding -&gt; Bleeding*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Drug A* -&gt; Any drug reported &lt;- Drug C* &lt;- Drug C -&gt; Nausea -&gt; Nausea* -&gt; Any event reported &lt;- Bleeding*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       bias note</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 negative     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 negative     </span>
@@ -101,9 +101,9 @@ its measurement.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Without the reports of Drug B</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="fu"><a href="restrict_to.html">exclude</a></span><span class="op">(</span><span class="va">dag</span>, <span class="st">"Drug B*"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                         path</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                      Drug A* &lt;- Drug A -&gt; Rash -&gt; Rash* -&gt; Re &lt;- Bleeding*</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Drug A* -&gt; Rd &lt;- Drug C* &lt;- Drug C -&gt; Nausea -&gt; Nausea* -&gt; Re &lt;- Bleeding*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                        path</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     Drug A* &lt;- Drug A -&gt; Rash -&gt; Rash* -&gt; Any event reported &lt;- Bleeding*</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Drug A* -&gt; Any drug reported &lt;- Drug C* &lt;- Drug C -&gt; Nausea -&gt; Nausea* -&gt; Any event reported &lt;- Bleeding*</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       bias note</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 negative     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 positive     </span>

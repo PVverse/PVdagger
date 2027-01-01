@@ -57,10 +57,10 @@ dag <- pv_dag("Drug A", "Bleeding") |>
   add_event_competition("Rash") |>
   add_background_dilution("Drug C", "Nausea")
 bias_paths(dag)
-#>                                                                         path
-#> 1                      Drug A* <- Drug A -> Rash -> Rash* -> Re <- Bleeding*
-#> 2                Drug A* -> Rd <- Drug B* <- Drug B -> Bleeding -> Bleeding*
-#> 3 Drug A* -> Rd <- Drug C* <- Drug C -> Nausea -> Nausea* -> Re <- Bleeding*
+#>                                                                                                        path
+#> 1                                     Drug A* <- Drug A -> Rash -> Rash* -> Any event reported <- Bleeding*
+#> 2                                Drug A* -> Any drug reported <- Drug B* <- Drug B -> Bleeding -> Bleeding*
+#> 3 Drug A* -> Any drug reported <- Drug C* <- Drug C -> Nausea -> Nausea* -> Any event reported <- Bleeding*
 #>       bias note
 #> 1 negative     
 #> 2 negative     
@@ -68,9 +68,9 @@ bias_paths(dag)
 
 # Without the reports of Drug B
 bias_paths(exclude(dag, "Drug B*"))
-#>                                                                         path
-#> 1                      Drug A* <- Drug A -> Rash -> Rash* -> Re <- Bleeding*
-#> 2 Drug A* -> Rd <- Drug C* <- Drug C -> Nausea -> Nausea* -> Re <- Bleeding*
+#>                                                                                                        path
+#> 1                                     Drug A* <- Drug A -> Rash -> Rash* -> Any event reported <- Bleeding*
+#> 2 Drug A* -> Any drug reported <- Drug C* <- Drug C -> Nausea -> Nausea* -> Any event reported <- Bleeding*
 #>       bias note
 #> 1 negative     
 #> 2 positive     

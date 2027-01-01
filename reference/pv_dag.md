@@ -34,8 +34,8 @@ A `pv_dag` object: a list with a table of `nodes` and a table of
 ## Details
 
 `Rd` and `Re` stand for a report having at least one drug and at least
-one event. They are drawn as squares because the data only contain such
-reports.
+one event. They are drawn as rectangles, "Any drug reported" and "Any
+event reported", because the data only contain such reports.
 
 ## Examples
 
@@ -47,5 +47,5 @@ dag <- pv_dag("Drug A", "Bleeding") |>
   add_arrow("Age", c("Drug A", "Bleeding"), sign = "+")
 plot(dag, show = "causal")
 
-{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nsubgraph cluster_1 { style = bold; labeljust = l; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug A\" [shape = ellipse, color = brown]\n\"Bleeding\" [shape = ellipse, color = brown] }\n\"Age\" [shape = ellipse, color = brown]\n\"Drug A\" -> \"Bleeding\" [label = \"?\", color = lightgrey, style = solid]\n\"Age\" -> \"Drug A\" [label = \"+\", color = crimson, style = solid]\n\"Age\" -> \"Bleeding\" [label = \"+\", color = crimson, style = solid]\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}
+{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug A\" [shape = ellipse, color = brown]\n\"Bleeding\" [shape = ellipse, color = brown] }\n\"Age\" [shape = ellipse, color = brown]\n\"Drug A\" -> \"Bleeding\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Age\" -> \"Drug A\" [headlabel = \"+\", color = crimson, style = solid]\n\"Age\" -> \"Bleeding\" [headlabel = \"+\", color = crimson, style = solid]\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}
 ```

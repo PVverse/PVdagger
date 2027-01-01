@@ -1,13 +1,16 @@
-# Restrict to, exclude or stratify by what is recorded
+# Restrict to, exclude, stratify by or adjust for what is recorded
 
-Three ways to condition on a measurement, such as "Migraine\*":
+Four ways to condition on a measurement, such as "Migraine\*":
 
 - `restrict_to()` keeps only the reports that record it.
 
 - `exclude()` removes the reports that record it.
 
 - `stratify_by()` analyses the reports with and without it separately,
-  or adjusts for it, for example in a regression with an interaction.
+  with one result for each.
+
+- `adjust_for()` pools the reports with and without it in one adjusted
+  result, for example with Mantel-Haenszel or a regression.
 
 ## Usage
 
@@ -17,6 +20,8 @@ restrict_to(dag, name)
 exclude(dag, name)
 
 stratify_by(dag, name)
+
+adjust_for(dag, name)
 ```
 
 ## Arguments
@@ -50,8 +55,9 @@ bias:
   drug may still have the indication while users of other drugs do not,
   so excluding, or pooling the strata, can even amplify the bias.
 
-- Confounding by a variable recorded reliably, such as sex: stratify,
-  which keeps all the reports.
+- Confounding by a variable recorded reliably, such as sex: stratify or
+  adjust, which keep all the reports. Stratify if the effect may differ
+  between strata.
 
 - Competition and background dilution: exclude the competitor. These
   biases come from what is recorded, so its absence is not a problem.
@@ -78,9 +84,12 @@ dag <- pv_dag("Drug A", "Bleeding") |>
   add_measurement("Migraine") |>
   add_drug_competition("Drug B")
 bias_paths(dag)
-#>                                                          path     bias note
-#> 1      Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding* positive     
-#> 2 Drug A* -> Rd <- Drug B* <- Drug B -> Bleeding -> Bleeding* negative     
+#>                                                                         path
+#> 1                     Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding*
+#> 2 Drug A* -> Any drug reported <- Drug B* <- Drug B -> Bleeding -> Bleeding*
+#>       bias note
+#> 1 positive     
+#> 2 negative     
 
 # Excluding only closes the path of the competing drug
 bias_paths(exclude(dag, c("Migraine*", "Drug B*")))

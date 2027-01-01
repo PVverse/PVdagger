@@ -76,12 +76,21 @@ or "TB" for top to bottom.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns the drawing, a <code>DiagrammeR</code> widget.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Arrows with no sign are marked "+/-". The "+" of the arrows to <code>Rd</code> and <code>Re</code> is
+not drawn, as reporting a drug always means that a drug is reported.</p>
+<p>Variables that are conditioned on are rectangles. They are gold and say "only
+with" after <code><a href="restrict_to.html">restrict_to()</a></code>, grey and "only without" after <code><a href="restrict_to.html">exclude()</a></code>, half
+gold and "by stratum" after <code><a href="restrict_to.html">stratify_by()</a></code>, and pale gold and "adjusted" after
+<code><a href="restrict_to.html">adjust_for()</a></code>.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Drug A"</span>, <span class="st">"Bleeding"</span><span class="op">)</span>, show <span class="op">=</span> <span class="st">"measurement"</span><span class="op">)</span></span></span>
 <div id="htmlwidget-3f27c09be0c60bb52829" style="width:700px;height:432.632880098888px;" class="grViz html-widget"></div>
-<script type="application/json" data-for="htmlwidget-3f27c09be0c60bb52829">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nsubgraph cluster_1 { style = bold; labeljust = l; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug A\" [shape = ellipse, color = brown]\n\"Bleeding\" [shape = ellipse, color = brown]\n\"Drug A*\" [shape = ellipse, color = orange]\n\"Bleeding*\" [shape = ellipse, color = orange] }\n\"Drug A\" -> \"Drug A*\" [label = \"+\", color = black, style = solid]\n\"Bleeding\" -> \"Bleeding*\" [label = \"+\", color = black, style = solid]\n\"Drug A\" -> \"Bleeding\" [label = \"?\", color = lightgrey, style = solid]\n{ rank = same; \"Drug A*\"; \"Bleeding*\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script></code></pre></div>
+<script type="application/json" data-for="htmlwidget-3f27c09be0c60bb52829">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug A\" [shape = ellipse, color = brown]\n\"Bleeding\" [shape = ellipse, color = brown]\n\"Drug A*\" [shape = ellipse, color = orange]\n\"Bleeding*\" [shape = ellipse, color = orange] }\n\"Drug A\" -> \"Drug A*\" [headlabel = \"+\", color = black, style = solid]\n\"Bleeding\" -> \"Bleeding*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug A\" -> \"Bleeding\" [headlabel = \"?\", color = lightgrey, style = solid]\n{ rank = same; \"Drug A*\"; \"Bleeding*\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

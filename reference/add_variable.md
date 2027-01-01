@@ -36,7 +36,7 @@ add_arrow(dag, from, to, sign = "")
 - conditioned:
 
   Logical. Whether the variable is conditioned on. If so, it is drawn as
-  a square.
+  a rectangle.
 
 - group:
 

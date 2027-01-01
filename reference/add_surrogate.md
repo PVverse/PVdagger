@@ -35,8 +35,8 @@ Restricting to the reports that record the surrogate can reduce the bias
 caused by the variable it stands for, but removes it only if nobody
 without that variable has the surrogate. Even a few exceptions leave
 bias, and with more of them it can be larger than without restricting.
-The absence of the surrogate says little, so do not exclude or stratify
-by it (see
+The absence of the surrogate says little, so do not exclude, stratify by
+or adjust for it (see
 [`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)).
 
 ## Examples
