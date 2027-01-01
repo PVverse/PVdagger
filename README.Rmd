@@ -22,7 +22,7 @@ registerS3method("knit_print", "grViz", function(x, options, ...) {
 }, envir = asNamespace("knitr"))
 ```
 
-# PVdagger
+# PVdagger <img src="man/figures/logo.png" align="right" height="139" alt="PVdagger logo" />
 
 <!-- badges: start -->
 
