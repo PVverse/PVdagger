@@ -26,8 +26,9 @@ bias_paths(dag, all = FALSE)
 ## Value
 
 A data frame with one row per path, from the shortest, and its `bias`:
-"positive", "negative" or "unclear". If the analysis conditions on a
-record that does not remove the bias, the `note` says why (see
+"positive", "negative" or "unclear". If the analysis conditions on the
+record of a variable on the path, the `note` says when this would close
+it, or why it does not (see
 [`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)).
 
 ## Details
@@ -49,6 +50,12 @@ bias, or about which one prevails when they oppose each other.
 event, so the drugs, and the events, reported compete with each other.
 By default, this is the only bias they cause. In strict d-separation
 they would also open every collider that affects reporting.
+
+Reports are often incomplete or wrong, so conditioning on a record, such
+as "Migraine\*", never removes the paths through the variable it
+measures. They stay in the list, with a `note` on what would be needed
+to close them. A path that is not listed is closed if the DAG is right,
+which does not mean that the reports are free from bias.
 
 ## Examples
 

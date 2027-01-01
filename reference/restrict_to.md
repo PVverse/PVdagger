@@ -36,10 +36,14 @@ The DAG with the variables conditioned on.
 
 ## Details
 
-If something is recorded, it is assumed to be true. If it is not, it may
-still be true, unless its absence is "informative" (see
+None of them is certain to remove a bias. What is recorded is usually
+true, but can be wrong or lack details, such as severity. What is not
+recorded may still be true, unless its absence is "informative" (see
 [`add_measurement()`](https://pvverse.github.io/pv_dagger/reference/add_measurement.md)).
-The best method therefore depends on the bias:
+[`bias_paths()`](https://pvverse.github.io/pv_dagger/reference/bias_paths.md)
+therefore keeps listing the paths through the variable that is measured,
+with a note. The method most likely to reduce a bias depends on the
+bias:
 
 - Confounding by an indication, comorbidity or co-prescribed drug:
   restrict to the reports that record it. Among the others, users of the
@@ -50,9 +54,9 @@ The best method therefore depends on the bias:
   which keeps all the reports.
 
 - Competition and background dilution: exclude the competitor. These
-  biases come from what is recorded, so its absence is not a problem. If
-  the competitor is also a confounder, for example a co-prescribed drug,
-  restrict instead.
+  biases come from what is recorded, so its absence is not a problem.
+  Other competitors remain. If the competitor is also a confounder, for
+  example a co-prescribed drug, restrict instead.
 
 - Colliders and mediators: do not condition on them.
 
@@ -78,7 +82,7 @@ bias_paths(dag)
 #> 1      Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding* positive     
 #> 2 Drug A* -> Rd <- Drug B* <- Drug B -> Bleeding -> Bleeding* negative     
 
-# Excluding only works for the competing drug
+# Excluding only closes the path of the competing drug
 bias_paths(exclude(dag, c("Migraine*", "Drug B*")))
 #>                                                     path     bias
 #> 1 Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding* positive
@@ -89,6 +93,8 @@ dag |>
   restrict_to("Migraine*") |>
   exclude("Drug B*") |>
   bias_paths()
-#> [1] path bias note
-#> <0 rows> (or 0-length row.names)
+#>                                                     path     bias
+#> 1 Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding* positive
+#>                                      note
+#> 1 closed only if Migraine* is always true
 ```

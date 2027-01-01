@@ -6,6 +6,8 @@
   : Add ascertainment bias
 - [`add_collider()`](https://pvverse.github.io/pv_dagger/reference/add_collider.md)
   : Add a collider
+- [`add_composite()`](https://pvverse.github.io/pv_dagger/reference/add_composite.md)
+  : Combine records
 - [`add_confounder()`](https://pvverse.github.io/pv_dagger/reference/add_confounder.md)
   [`add_mediator()`](https://pvverse.github.io/pv_dagger/reference/add_confounder.md)
   : Add confounders and mediators
@@ -20,6 +22,8 @@
 - [`add_reporting_factor()`](https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.md)
   [`add_notoriety()`](https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.md)
   : Add factors that affect reporting
+- [`add_surrogate()`](https://pvverse.github.io/pv_dagger/reference/add_surrogate.md)
+  : Add a surrogate
 - [`add_suspicion()`](https://pvverse.github.io/pv_dagger/reference/add_suspicion.md)
   : Add reporting driven by suspicion
 - [`add_variable()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)

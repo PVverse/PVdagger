@@ -14,7 +14,7 @@
 
 ## Citation
 
-Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R (2026).
+Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R (2027).
 *PVdagger: Visualization of Causal Structures in Pharmacovigilance Data
 Using DAGs*. R package version 1.0.0,
 <https://pvverse.github.io/pv_dagger/>.
@@ -22,7 +22,7 @@ Using DAGs*. R package version 1.0.0,
     @Manual{,
       title = {PVdagger: Visualization of Causal Structures in Pharmacovigilance Data Using DAGs},
       author = {Michele Fusaroli and Joseph Mitchell and Annette Rudolph and Elena Rocca and Riccardo Fusaroli},
-      year = {2026},
+      year = {2027},
       note = {R package version 1.0.0},
       url = {https://pvverse.github.io/pv_dagger/},
     }

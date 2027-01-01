@@ -59,8 +59,9 @@ including those only open in strict d-separation.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per path, from the shortest, and its <code>bias</code>:
-"positive", "negative" or "unclear". If the analysis conditions on a record
-that does not remove the bias, the <code>note</code> says why (see <code><a href="restrict_to.html">restrict_to()</a></code>).</p>
+"positive", "negative" or "unclear". If the analysis conditions on the
+record of a variable on the path, the <code>note</code> says when this would close it, or
+why it does not (see <code><a href="restrict_to.html">restrict_to()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -77,6 +78,11 @@ size of a bias, or about which one prevails when they oppose each other.</p>
 so the drugs, and the events, reported compete with each other. By default,
 this is the only bias they cause. In strict d-separation they would also open
 every collider that affects reporting.</p>
+<p>Reports are often incomplete or wrong, so conditioning on a record, such as
+"Migraine*", never removes the paths through the variable it measures. They stay
+in the list, with a <code>note</code> on what would be needed to close them. A path that is
+not listed is closed if the DAG is right, which does not mean that the reports
+are free from bias.</p>
     </div>
 
     <div class="section level2">

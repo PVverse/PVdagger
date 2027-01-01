@@ -76,17 +76,20 @@ adjusts for it, for example in a regression with an interaction.</p></li>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>If something is recorded, it is assumed to be true. If it is not, it may still
-be true, unless its absence is "informative" (see <code><a href="add_measurement.html">add_measurement()</a></code>). The
-best method therefore depends on the bias:</p><ul><li><p>Confounding by an indication, comorbidity or co-prescribed drug: restrict to
+    <p>None of them is certain to remove a bias. What is recorded is usually true, but
+can be wrong or lack details, such as severity. What is not recorded may still be
+true, unless its absence is "informative" (see <code><a href="add_measurement.html">add_measurement()</a></code>). <code><a href="bias_paths.html">bias_paths()</a></code>
+therefore keeps listing the paths through the variable that is measured, with a
+note. The method most likely to reduce a bias depends on the bias:</p><ul><li><p>Confounding by an indication, comorbidity or co-prescribed drug: restrict to
 the reports that record it. Among the others, users of the drug may still
 have the indication while users of other drugs do not, so excluding, or
 pooling the strata, can even amplify the bias.</p></li>
 <li><p>Confounding by a variable recorded reliably, such as sex: stratify, which
 keeps all the reports.</p></li>
 <li><p>Competition and background dilution: exclude the competitor. These biases
-come from what is recorded, so its absence is not a problem. If the competitor
-is also a confounder, for example a co-prescribed drug, restrict instead.</p></li>
+come from what is recorded, so its absence is not a problem. Other competitors
+remain. If the competitor is also a confounder, for example a co-prescribed
+drug, restrict instead.</p></li>
 <li><p>Colliders and mediators: do not condition on them.</p></li>
 </ul><p>Restricting leaves fewer reports, and the results may not apply to the others.</p>
     </div>
@@ -109,7 +112,7 @@ Address Biases in Disproportionality Analysis. Drug Safety.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1      Drug A* &lt;- Drug A &lt;- Migraine -&gt; Bleeding -&gt; Bleeding* positive     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 Drug A* -&gt; Rd &lt;- Drug B* &lt;- Drug B -&gt; Bleeding -&gt; Bleeding* negative     </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Excluding only works for the competing drug</span></span></span>
+<span class="r-in"><span><span class="co"># Excluding only closes the path of the competing drug</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="fu">exclude</span><span class="op">(</span><span class="va">dag</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Migraine*"</span>, <span class="st">"Drug B*"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                     path     bias</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 Drug A* &lt;- Drug A &lt;- Migraine -&gt; Bleeding -&gt; Bleeding* positive</span>
@@ -120,8 +123,10 @@ Address Biases in Disproportionality Analysis. Drug Safety.
 <span class="r-in"><span>  <span class="fu">restrict_to</span><span class="op">(</span><span class="st">"Migraine*"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">exclude</span><span class="op">(</span><span class="st">"Drug B*"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] path bias note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                     path     bias</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Drug A* &lt;- Drug A &lt;- Migraine -&gt; Bleeding -&gt; Bleeding* positive</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      note</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 closed only if Migraine* is always true</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
