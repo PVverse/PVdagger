@@ -194,3 +194,16 @@ test_that("Rd and Re are spelled out in the paths and in the drawing", {
   expect_match(diagram, "\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]", fixed = TRUE)
   expect_match(diagram, "\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]", fixed = TRUE)
 })
+
+test_that("arrows added between the drug, the event and their records can cause bias", {
+  listed <- function(from, to, sign) {
+    dag <- add_arrow(pv_dag("D", "E", scenario = "non-causal"), from, to, sign = sign)
+    bias_paths(dag)[c("path", "bias")]
+  }
+  expect_equal(listed("E", "D", "+"), data.frame(path = "D* <- D <- E -> E*", bias = "positive"))
+  expect_equal(listed("D", "E*", "+"), data.frame(path = "D* <- D -> E*", bias = "positive"))
+  expect_equal(listed("E", "D*", "-"), data.frame(path = "D* <- E -> E*", bias = "negative"))
+
+  reverse <- add_arrow(pv_dag("D", "E", scenario = "non-causal"), "E", "D", sign = "+")
+  expect_match(plot(reverse)$x$diagram, "\"E\" -> \"D\" [headlabel = \"+\", color = crimson", fixed = TRUE)
+})

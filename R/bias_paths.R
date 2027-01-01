@@ -212,8 +212,12 @@ main_paths <- function(dag, paths) {
   paths[is_main]
 }
 
+# The arrows made by pv_dag()
 core_edges <- function(dag) {
-  which(dag$edges$from %in% core_names(dag) & dag$edges$to %in% core_names(dag))
+  measured <- paste0(c(dag$drug, dag$event), "*")
+  from <- c(dag$drug, dag$drug, dag$event, measured)
+  to <- c(dag$event, measured, "Rd", "Re")
+  which(paste(dag$edges$from, dag$edges$to, sep = "\r") %in% paste(from, to, sep = "\r"))
 }
 
 core_names <- function(dag) {
