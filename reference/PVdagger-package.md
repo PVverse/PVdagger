@@ -11,7 +11,7 @@ library to generate high-quality DAGs.
 
 Useful links:
 
-- <https://pvverse.github.io/pv_dagger/>
+- <https://pvverse.github.io/PVdagger/>
 
 ## Author
 

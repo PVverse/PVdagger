@@ -22,7 +22,7 @@ add_arrow(dag, from, to, sign = "")
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - name:
 
@@ -48,7 +48,7 @@ add_arrow(dag, from, to, sign = "")
   Character. For a collider that is conditioned on, whether "either" of
   its causes is enough to be selected, or "both" are needed. This sets
   the direction of the bias; see
-  [`add_collider()`](https://pvverse.github.io/pv_dagger/reference/add_collider.md).
+  [`add_collider()`](https://pvverse.github.io/PVdagger/reference/add_collider.md).
 
 - from, to:
 

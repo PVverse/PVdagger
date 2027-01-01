@@ -20,7 +20,7 @@ Disproportionality
 Analysis](https://doi.org/10.1007/s40264-025-01604-y), unless stated
 otherwise. The DAGs are simplified. For how to use the package, see
 [Using
-PVdagger](https://pvverse.github.io/pv_dagger/articles/PVdagger.md).
+PVdagger](https://pvverse.github.io/PVdagger/articles/PVdagger.md).
 
 ``` r
 
@@ -210,7 +210,7 @@ knowledge, and reading the reports: a drug can also make the disease it
 treats worse. An extremely high disproportionality is a reason to check.
 
 If the reason for the drug is recorded as a *different* event, use
-[`add_misrecorded_indication()`](https://pvverse.github.io/pv_dagger/reference/add_misrecorded_indication.md).
+[`add_misrecorded_indication()`](https://pvverse.github.io/PVdagger/reference/add_misrecorded_indication.md).
 
 ## 3. What is it compared with?
 

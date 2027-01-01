@@ -10,7 +10,7 @@ they are not an assessment of levothyroxine.
 
 ## 1. Start from the question
 
-[`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md)
+[`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md)
 takes the drug and the event.
 
 ``` r
@@ -46,7 +46,7 @@ plot(dag)
 
 Its arrows are red because this bias is positive: it can create a signal
 even if levothyroxine does not cause weight gain.
-[`bias_paths()`](https://pvverse.github.io/pv_dagger/reference/bias_paths.md)
+[`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md)
 lists each bias, its direction and the path it follows:
 
 ``` r
@@ -159,7 +159,7 @@ other drugs most likely do not. Among these reports, levothyroxine still
 comes with an unrecorded cause of weight gain, so the bias remains and
 can even be larger. Adjusting pools them with the others. For a real
 case, see [insulin and ischaemic
-stroke](https://pvverse.github.io/pv_dagger/articles/biases.md).
+stroke](https://pvverse.github.io/PVdagger/articles/biases.md).
 
 It is safer to keep only the reports that record the indication or its
 surrogate. For the other two biases:
@@ -216,15 +216,15 @@ can disagree with them.
 ## Where to go next
 
 - [Thinking about bias in disproportionality
-  analysis](https://pvverse.github.io/pv_dagger/articles/biases.md) goes
+  analysis](https://pvverse.github.io/PVdagger/articles/biases.md) goes
   through the main biases with real cases.
-- [`?add_confounder`](https://pvverse.github.io/pv_dagger/reference/add_confounder.md)
+- [`?add_confounder`](https://pvverse.github.io/PVdagger/reference/add_confounder.md)
   and
-  [`?add_drug_competition`](https://pvverse.github.io/pv_dagger/reference/add_drug_competition.md)
+  [`?add_drug_competition`](https://pvverse.github.io/PVdagger/reference/add_drug_competition.md)
   describe the other structures and biases.
-- [`add_variable()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
+- [`add_variable()`](https://pvverse.github.io/PVdagger/reference/add_variable.md)
   and
-  [`add_arrow()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
+  [`add_arrow()`](https://pvverse.github.io/PVdagger/reference/add_variable.md)
   add anything that has no function of its own.
 - `plot(dag, show = "causal")` draws only the real world, for a simpler
   figure.

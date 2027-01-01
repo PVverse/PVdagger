@@ -2,7 +2,7 @@
 
 Arrows that cause bias are crimson if the bias is positive and blue if
 it is negative (see
-[`bias_paths()`](https://pvverse.github.io/pv_dagger/reference/bias_paths.md)).
+[`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md)).
 Black arrows are causal, always in the DAG, not causing bias, or causing
 bias in an unclear direction. An arrow on several biasing paths takes
 the colour of the shortest one.
@@ -25,7 +25,7 @@ plot(
 - x:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - show:
 
@@ -59,13 +59,13 @@ reported.
 
 Variables that are conditioned on are rectangles. They are gold and say
 "only with" after
-[`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
+[`restrict_to()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md),
 grey and "only without" after
-[`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
+[`exclude()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md),
 half gold and "by stratum" after
-[`stratify_by()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
+[`stratify_by()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md),
 and pale gold and "adjusted" after
-[`adjust_for()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md).
+[`adjust_for()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md).
 
 ## Examples
 

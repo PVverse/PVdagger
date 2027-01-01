@@ -15,7 +15,7 @@ add_suspicion(dag, name = "Suspicion")
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - name:
 
@@ -28,7 +28,7 @@ The DAG with the new variable and its arrows.
 ## Details
 
 This is a collider where both causes are needed (see
-[`add_collider()`](https://pvverse.github.io/pv_dagger/reference/add_collider.md)).
+[`add_collider()`](https://pvverse.github.io/PVdagger/reference/add_collider.md)).
 It is not part of every DAG because reports also list drugs and events
 that nobody linked to each other.
 

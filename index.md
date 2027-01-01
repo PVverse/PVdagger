@@ -16,7 +16,7 @@ You can install the development version of PVdagger from
 ``` r
 
 # install.packages("pak")
-pak::pak("PVverse/pv_dagger")
+pak::pak("PVverse/PVdagger")
 ```
 
 ## Example
@@ -54,7 +54,7 @@ bias.](reference/figures/README-example-1.png)
 
 Names with a `*` are what is recorded, which can differ from what
 happened.
-[`bias_paths()`](https://pvverse.github.io/pv_dagger/reference/bias_paths.md)
+[`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md)
 lists the biases:
 
 ``` r
@@ -113,18 +113,18 @@ method.
 
 | To | Use |
 |----|----|
-| Start from the causal question | [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md) |
-| Add causal structures | [`add_confounder()`](https://pvverse.github.io/pv_dagger/reference/add_confounder.md), [`add_collider()`](https://pvverse.github.io/pv_dagger/reference/add_collider.md), [`add_mediator()`](https://pvverse.github.io/pv_dagger/reference/add_confounder.md) |
-| Say how variables are recorded | [`add_measurement()`](https://pvverse.github.io/pv_dagger/reference/add_measurement.md), [`add_surrogate()`](https://pvverse.github.io/pv_dagger/reference/add_surrogate.md), [`add_composite()`](https://pvverse.github.io/pv_dagger/reference/add_composite.md) |
-| Add biases from the other reports | [`add_drug_competition()`](https://pvverse.github.io/pv_dagger/reference/add_drug_competition.md), [`add_event_competition()`](https://pvverse.github.io/pv_dagger/reference/add_drug_competition.md), [`add_background_dilution()`](https://pvverse.github.io/pv_dagger/reference/add_drug_competition.md) |
-| Add biases from how reports are made | [`add_notoriety()`](https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.md), [`add_reporting_factor()`](https://pvverse.github.io/pv_dagger/reference/add_reporting_factor.md), [`add_ascertainment()`](https://pvverse.github.io/pv_dagger/reference/add_ascertainment.md), [`add_suspicion()`](https://pvverse.github.io/pv_dagger/reference/add_suspicion.md), [`add_misrecorded_indication()`](https://pvverse.github.io/pv_dagger/reference/add_misrecorded_indication.md) |
-| Add anything else | [`add_variable()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md), [`add_arrow()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md) |
-| Describe the analysis | [`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md), [`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md), [`stratify_by()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md), [`adjust_for()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md), [`condition_on()`](https://pvverse.github.io/pv_dagger/reference/condition_on.md) |
-| See the result | [`plot()`](https://rdrr.io/r/graphics/plot.default.html), [`bias_paths()`](https://pvverse.github.io/pv_dagger/reference/bias_paths.md) |
+| Start from the causal question | [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md) |
+| Add causal structures | [`add_confounder()`](https://pvverse.github.io/PVdagger/reference/add_confounder.md), [`add_collider()`](https://pvverse.github.io/PVdagger/reference/add_collider.md), [`add_mediator()`](https://pvverse.github.io/PVdagger/reference/add_confounder.md) |
+| Say how variables are recorded | [`add_measurement()`](https://pvverse.github.io/PVdagger/reference/add_measurement.md), [`add_surrogate()`](https://pvverse.github.io/PVdagger/reference/add_surrogate.md), [`add_composite()`](https://pvverse.github.io/PVdagger/reference/add_composite.md) |
+| Add biases from the other reports | [`add_drug_competition()`](https://pvverse.github.io/PVdagger/reference/add_drug_competition.md), [`add_event_competition()`](https://pvverse.github.io/PVdagger/reference/add_drug_competition.md), [`add_background_dilution()`](https://pvverse.github.io/PVdagger/reference/add_drug_competition.md) |
+| Add biases from how reports are made | [`add_notoriety()`](https://pvverse.github.io/PVdagger/reference/add_reporting_factor.md), [`add_reporting_factor()`](https://pvverse.github.io/PVdagger/reference/add_reporting_factor.md), [`add_ascertainment()`](https://pvverse.github.io/PVdagger/reference/add_ascertainment.md), [`add_suspicion()`](https://pvverse.github.io/PVdagger/reference/add_suspicion.md), [`add_misrecorded_indication()`](https://pvverse.github.io/PVdagger/reference/add_misrecorded_indication.md) |
+| Add anything else | [`add_variable()`](https://pvverse.github.io/PVdagger/reference/add_variable.md), [`add_arrow()`](https://pvverse.github.io/PVdagger/reference/add_variable.md) |
+| Describe the analysis | [`restrict_to()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md), [`exclude()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md), [`stratify_by()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md), [`adjust_for()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md), [`condition_on()`](https://pvverse.github.io/PVdagger/reference/condition_on.md) |
+| See the result | [`plot()`](https://rdrr.io/r/graphics/plot.default.html), [`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md) |
 
 ## Common DAGs in one call
 
-[`create_dag()`](https://pvverse.github.io/pv_dagger/reference/create_dag.md)
+[`create_dag()`](https://pvverse.github.io/PVdagger/reference/create_dag.md)
 draws the most common structures in one call. It does not list the
 biases.
 

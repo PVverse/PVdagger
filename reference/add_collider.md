@@ -22,7 +22,7 @@ add_collider(
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - name:
 

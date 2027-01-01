@@ -3,7 +3,7 @@
 A composite is present in the reports with at least one of several
 records, for example of bipolar disorder or of lithium. Restricting to
 it (see
-[`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md))
+[`restrict_to()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md))
 keeps more reports than restricting to one of them.
 
 ## Usage
@@ -17,7 +17,7 @@ add_composite(dag, name, of)
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - name:
 
@@ -35,14 +35,14 @@ The DAG with the composite and its arrows.
 ## Details
 
 Combine only records of the same variable or of its surrogates (see
-[`add_surrogate()`](https://pvverse.github.io/pv_dagger/reference/add_surrogate.md)),
+[`add_surrogate()`](https://pvverse.github.io/PVdagger/reference/add_surrogate.md)),
 and only if each of them is specific: the least specific one brings its
 bias into the analysis. If the records are of different variables,
 restricting to the composite does not tell which of them is present, and
 can cause collider bias.
 
 To exclude the reports with any of several records, give them all to
-[`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
+[`exclude()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md)
 instead.
 
 ## Examples

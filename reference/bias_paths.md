@@ -15,7 +15,7 @@ bias_paths(dag, all = FALSE)
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - all:
 
@@ -29,7 +29,7 @@ A data frame with one row per path, from the shortest, and its `bias`:
 "positive", "negative" or "unclear". If the analysis conditions on the
 record of a variable on the path, the `note` says when this would close
 it, or why it does not (see
-[`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)).
+[`restrict_to()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md)).
 
 ## Details
 
@@ -39,7 +39,7 @@ is.
 
 The signs along the path are multiplied, and reversed for each collider
 where "either" cause is enough to be selected (see
-[`add_collider()`](https://pvverse.github.io/pv_dagger/reference/add_collider.md)),
+[`add_collider()`](https://pvverse.github.io/PVdagger/reference/add_collider.md)),
 and again if the reports with the collider are excluded. A "positive"
 bias can create or inflate a signal and a "negative" one can hide it.
 The direction is "unclear" if an arrow has no sign, or if the analysis

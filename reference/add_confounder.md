@@ -16,7 +16,7 @@ add_mediator(dag, name, drug = "", event = "")
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - name:
 
@@ -34,9 +34,9 @@ The DAG with the new variables and their arrows.
 ## Details
 
 For other structures, or to link these variables to each other, use
-[`add_variable()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
+[`add_variable()`](https://pvverse.github.io/PVdagger/reference/add_variable.md)
 and
-[`add_arrow()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md).
+[`add_arrow()`](https://pvverse.github.io/PVdagger/reference/add_variable.md).
 
 ## Examples
 

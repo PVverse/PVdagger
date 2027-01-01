@@ -3,9 +3,9 @@
 Creates a DAG for a potential adverse drug reaction. The drug and the
 event define the causal inquiry, and both are always measured (`*`) and
 reported (`Rd` and `Re`). Use
-[`add_variable()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
+[`add_variable()`](https://pvverse.github.io/PVdagger/reference/add_variable.md)
 and
-[`add_arrow()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md)
+[`add_arrow()`](https://pvverse.github.io/PVdagger/reference/add_variable.md)
 to extend it, and
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) to draw it.
 

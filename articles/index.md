@@ -3,6 +3,6 @@
 ### All vignettes
 
 - [Thinking about bias in disproportionality
-  analysis](https://pvverse.github.io/pv_dagger/articles/biases.md):
+  analysis](https://pvverse.github.io/PVdagger/articles/biases.md):
 - [Using PVdagger: levothyroxine and weight
-  gain](https://pvverse.github.io/pv_dagger/articles/PVdagger.md):
+  gain](https://pvverse.github.io/PVdagger/articles/PVdagger.md):

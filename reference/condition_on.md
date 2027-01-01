@@ -3,11 +3,11 @@
 Marks variables that are already in the DAG as conditioned on, as if
 they were perfectly known. They are drawn as rectangles. To describe how
 an analysis conditions on what is recorded, use
-[`restrict_to()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
-[`exclude()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md),
-[`stratify_by()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md)
+[`restrict_to()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md),
+[`exclude()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md),
+[`stratify_by()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md)
 or
-[`adjust_for()`](https://pvverse.github.io/pv_dagger/reference/restrict_to.md).
+[`adjust_for()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md).
 
 ## Usage
 
@@ -20,7 +20,7 @@ condition_on(dag, name)
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - name:
 

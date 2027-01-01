@@ -16,7 +16,7 @@ add_misrecorded_indication(dag, name)
 - dag:
 
   A DAG created with
-  [`pv_dag()`](https://pvverse.github.io/pv_dagger/reference/pv_dag.md).
+  [`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md).
 
 - name:
 
@@ -29,9 +29,9 @@ The DAG with the new variables and their arrows.
 ## Details
 
 If the indication does cause the event, use
-[`add_confounder()`](https://pvverse.github.io/pv_dagger/reference/add_confounder.md)
+[`add_confounder()`](https://pvverse.github.io/PVdagger/reference/add_confounder.md)
 instead. If it does both, add an arrow to the event with
-[`add_arrow()`](https://pvverse.github.io/pv_dagger/reference/add_variable.md).
+[`add_arrow()`](https://pvverse.github.io/PVdagger/reference/add_variable.md).
 
 ## Examples
 
