@@ -31,23 +31,23 @@ create_dag(
 
 \item{label_inquiry}{Character. The label for the inquiry. Default is "Causal Inquiry".}
 
-\item{confounder_path}{List. A list containing nodes and signs (and potentially direction) for the confounder path. By deafault it does not show it.}
+\item{confounder_path}{List. A list containing nodes and signs (and potentially direction) for the confounder path. By default it does not show it.}
 
-\item{surrogate_confounder}{List. A list containing the surrogate confounder and its root. By deafault it does not show it.}
+\item{surrogate_confounder}{List. A list containing the surrogate confounder and its root. By default it does not show it.}
 
-\item{collider_path}{List. A list containing nodes and signs for the collider path. By deafault it does not show it.}
+\item{collider_path}{List. A list containing nodes and signs for the collider path. By default it does not show it.}
 
-\item{notoriety_bias}{Character. The notoriety bias variable. By deafault it does not show it.}
+\item{notoriety_bias}{Character. The notoriety bias variable. By default it does not show it.}
 
-\item{drug_competition_bias}{Character. The drug competition bias variable. By deafault it does not show it.}
+\item{drug_competition_bias}{Character. The drug competition bias variable. By default it does not show it.}
 
-\item{event_competition_bias}{Character. The event competition bias variable. By deafault it does not show it.}
+\item{event_competition_bias}{Character. The event competition bias variable. By default it does not show it.}
 
-\item{background_dilution}{List. A list containing the drug and event for background dilution. By deafault it does not show it.}
+\item{background_dilution}{List. A list containing the drug and event for background dilution. By default it does not show it.}
 
 \item{add_measurements}{Logical. Whether to add measurements. Default is FALSE.}
 
-\item{add_reporting}{Logical. Whether to add reporting Default is FALSE.}
+\item{add_reporting}{Logical. Whether to add reporting. Default is FALSE.}
 
 \item{ascertainment_drug}{Character. Whether to draw an ascertainment bias introduced by the drug. Default is NA.}
 
@@ -64,6 +64,11 @@ A DAG created using the \code{DiagrammeR} package.
 }
 \description{
 This function creates a DAG using the \code{DiagrammeR} package. It allows for the inclusion of various biases and paths.
+}
+\details{
+For new work, we recommend \code{\link[=pv_dag]{pv_dag()}}. It is more flexible, and
+\code{\link[=bias_paths]{bias_paths()}} can then list the biases and their direction. \code{create_dag()}
+is kept for existing code.
 }
 \examples{
 create_dag("Exposure", "Outcome")

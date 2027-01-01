@@ -8,3 +8,4 @@
 ^\.github$
 Developer
 ^inst/figures$
+^vignettes/articles$

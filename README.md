@@ -5,6 +5,7 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/PVverse/PVdagger/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/PVverse/PVdagger/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The goal of PVdagger is to support the visualization and sharing of

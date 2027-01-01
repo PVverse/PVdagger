@@ -2,18 +2,22 @@
 #'
 #' This function creates a DAG using the `DiagrammeR` package. It allows for the inclusion of various biases and paths.
 #'
+#' For new work, we recommend [pv_dag()]. It is more flexible, and
+#' [bias_paths()] can then list the biases and their direction. `create_dag()`
+#' is kept for existing code.
+#'
 #' @param exposure_name Character. The name of the exposure variable.
 #' @param outcome_name Character. The name of the outcome variable.
 #' @param label_inquiry Character. The label for the inquiry. Default is "Causal Inquiry".
-#' @param confounder_path List. A list containing nodes and signs (and potentially direction) for the confounder path. By deafault it does not show it.
-#' @param surrogate_confounder List. A list containing the surrogate confounder and its root. By deafault it does not show it.
-#' @param collider_path List. A list containing nodes and signs for the collider path. By deafault it does not show it.
-#' @param notoriety_bias Character. The notoriety bias variable. By deafault it does not show it.
-#' @param drug_competition_bias Character. The drug competition bias variable. By deafault it does not show it.
-#' @param event_competition_bias Character. The event competition bias variable. By deafault it does not show it.
-#' @param background_dilution List. A list containing the drug and event for background dilution. By deafault it does not show it.
+#' @param confounder_path List. A list containing nodes and signs (and potentially direction) for the confounder path. By default it does not show it.
+#' @param surrogate_confounder List. A list containing the surrogate confounder and its root. By default it does not show it.
+#' @param collider_path List. A list containing nodes and signs for the collider path. By default it does not show it.
+#' @param notoriety_bias Character. The notoriety bias variable. By default it does not show it.
+#' @param drug_competition_bias Character. The drug competition bias variable. By default it does not show it.
+#' @param event_competition_bias Character. The event competition bias variable. By default it does not show it.
+#' @param background_dilution List. A list containing the drug and event for background dilution. By default it does not show it.
 #' @param add_measurements Logical. Whether to add measurements. Default is FALSE.
-#' @param add_reporting Logical. Whether to add reporting Default is FALSE.
+#' @param add_reporting Logical. Whether to add reporting. Default is FALSE.
 #' @param ascertainment_drug Character. Whether to draw an ascertainment bias introduced by the drug. Default is NA.
 #' @param ascertainment_event Character. Whether to draw an ascertainment bias introduced by the event. Default is NA.
 #' @param additional_rows Character. Parameter to add more lines for customised DAGs.
@@ -21,7 +25,7 @@
 #' @param scenario Character. The causal scenario type. Default is "inquiry", leaving the question mark on the relation between drug and event. It can also be causal and non-causal.
 #'
 #' @return A DAG created using the `DiagrammeR` package.
-#' @import DiagrammeR
+#' @importFrom DiagrammeR grViz
 #' @export
 #'
 #' @examples
