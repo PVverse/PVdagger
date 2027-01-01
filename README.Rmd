@@ -38,7 +38,7 @@ You can install the development version of PVdagger from [GitHub](https://github
 
 ``` r
 # install.packages("pak")
-pak::pak("PVverse/pv_dagger")
+pak::pak("PVverse/PVdagger")
 ```
 
 ## Example

@@ -16,7 +16,7 @@ Description: The PVdagger package provides tools for creating and
     relationships and potential biases in their data. The package
     leverages the DiagrammeR library to generate high-quality DAGs.
 License: MIT + file LICENSE
-URL: https://pvverse.github.io/pv_dagger/
+URL: https://pvverse.github.io/PVdagger/
 Depends: 
     DiagrammeR,
     R (>= 4.1.0)

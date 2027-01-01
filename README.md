@@ -22,7 +22,7 @@ You can install the development version of PVdagger from
 
 ``` r
 # install.packages("pak")
-pak::pak("PVverse/pv_dagger")
+pak::pak("PVverse/PVdagger")
 ```
 
 ## Example

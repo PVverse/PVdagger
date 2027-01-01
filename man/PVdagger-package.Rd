@@ -13,7 +13,7 @@ The PVdagger package provides tools for creating and visualizing Directed Acycli
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://pvverse.github.io/pv_dagger/}
+  \item \url{https://pvverse.github.io/PVdagger/}
 }
 
 }
