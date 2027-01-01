@@ -9,3 +9,4 @@
 Developer
 ^inst/figures$
 ^vignettes/articles$
+^cran-comments\.md$

@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Build a causal graph of a drug, an adverse event and the way they are reported, one assumption at a time. The package draws the graph, lists the biases that follow from it and their direction, and shows what different analyses could do about them. It is meant for researchers and signal managers who interpret disproportionality analyses. The method is described in Fusaroli et al. (2025) \doi{10.1007/s40264-025-01628-4}.
+Build a directed acyclic graph (DAG) of a drug, an adverse event and the way they are reported, one assumption at a time. The package draws the graph, lists the biases that follow from it and their direction, and shows what different analyses could do about them. It is meant for researchers and signal managers who interpret disproportionality analyses. The method is described in Fusaroli et al. (2025) \doi{10.1007/s40264-025-01628-4}.
 }
 \seealso{
 Useful links:

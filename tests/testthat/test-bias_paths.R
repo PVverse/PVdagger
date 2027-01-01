@@ -64,9 +64,10 @@ test_that("Rd and Re only open colliders upstream if all = TRUE", {
 })
 
 # Exact odds ratio between D* and E* when every variable is yes/no. A variable is
-# likely (90%) if either, or both, of its causes push it up, and unlikely (10%)
-# otherwise. Those conditioned on are "yes", or "no" if they are excluded.
-exact_odds_ratio <- function(dag) {
+# likely if either, or both, of its causes push it up, and unlikely otherwise.
+# `chances` has the two probabilities, and `own` those of single variables. Those
+# conditioned on are "yes", or "no" if they are excluded.
+exact_odds_ratio <- function(dag, chances = c(0.1, 0.9), own = list()) {
   nodes <- dag$nodes
   g <- expand.grid(setNames(rep(list(0:1), nrow(nodes)), nodes$name), KEEP.OUT.ATTRS = FALSE)
   weight <- 1
@@ -80,7 +81,8 @@ exact_odds_ratio <- function(dag) {
     } else {
       rowSums(pushes) > 0
     }
-    p <- ifelse(likely, 0.9, 0.1)
+    name <- nodes$name[i]
+    p <- (if (name %in% names(own)) own[[name]] else chances)[likely + 1]
     value <- g[[nodes$name[i]]]
     weight <- weight * ifelse(value == 1, p, 1 - p) * (value == (nodes$method[i] != "exclude") | !nodes$conditioned[i])
   }
@@ -93,7 +95,12 @@ test_that("directions match the exact odds ratios when the drug has no effect", 
 
   dags <- c(competition, list(
     add_suspicion(no_effect),
-    add_misrecorded_indication(no_effect, "I")
+    add_misrecorded_indication(no_effect, "I"),
+    add_notoriety(no_effect),
+    add_reporting_factor(no_effect, "Year", "+", "-"),
+    add_ascertainment(no_effect, "drug"),
+    add_ascertainment(no_effect, "event", event = "-"),
+    add_arrow(no_effect, "E", "D", sign = "+") # reverse causation
   ))
   for (drug in c("+", "-")) {
     for (event in c("+", "-")) {
@@ -114,8 +121,44 @@ test_that("directions match the exact odds ratios when the drug has no effect", 
     ))
   }
   for (dag in dags) {
-    expect_equal(directions(dag), if (exact_odds_ratio(dag) > 1) "positive" else "negative")
+    for (chances in list(c(0.1, 0.9), c(0.3, 0.4), c(0.001, 0.02))) {
+      expect_equal(directions(dag), if (exact_odds_ratio(dag, chances) > 1) "positive" else "negative")
+    }
   }
+})
+
+test_that("a record removes confounding only under the conditions in the note", {
+  for (event in c("+", "-")) {
+    dag <- add_confounder(no_effect, "C", "+", event) |> add_measurement("C")
+    remaining <- function(analysis, recorded) {
+      log(exact_odds_ratio(analysis(dag, "C*"), own = list("C*" = recorded))) * if (event == "+") 1 else -1
+    }
+
+    # Restricting works if nobody is recorded by mistake, even if many are missing
+    expect_equal(remaining(restrict_to, c(0, 0.3)), 0)
+    expect_gt(remaining(restrict_to, c(0.1, 1)), 0.1)
+
+    # Excluding works if nobody is missing, even if some are recorded by mistake
+    expect_equal(remaining(exclude, c(0.1, 1)), 0)
+    expect_gt(remaining(exclude, c(0, 0.9)), 0.1)
+
+    # So the bias is still listed, with its direction
+    for (analysis in list(restrict_to, exclude)) {
+      expect_equal(directions(analysis(dag, "C*")), if (event == "+") "positive" else "negative")
+    }
+  }
+})
+
+test_that("excluding an incomplete record can amplify the bias", {
+  dag <- add_confounder(no_effect, "C", "+", "+") |> add_measurement("C")
+  own <- list(C = c(0.9, 0.9), "C*" = c(0, 0.5)) # common, and recorded half of the times
+  expect_gt(exact_odds_ratio(exclude(dag, "C*"), own = own), exact_odds_ratio(dag, own = own))
+  expect_match(bias_paths(exclude(dag, "C*"))$note, "may be amplified")
+})
+
+test_that("restricting to a record that can be wrong can amplify the bias", {
+  dag <- add_confounder(no_effect, "C", "+", "+") |> add_measurement("C")
+  expect_gt(exact_odds_ratio(restrict_to(dag, "C*")), exact_odds_ratio(dag))
 })
 
 # d-separation by another method: connect the parents of each variable that is an
