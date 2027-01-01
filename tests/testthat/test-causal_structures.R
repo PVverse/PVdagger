@@ -49,7 +49,7 @@ test_that("variables in the DAG can be conditioned on", {
   conditioned <- setNames(dag$nodes$conditioned, dag$nodes$name)
   expect_true(conditioned[["Age"]])
   expect_false(conditioned[["Indication"]])
-  expect_match(plot(dag)$x$diagram, "\"Age\" [shape = square", fixed = TRUE)
+  expect_match(plot(dag)$x$diagram, "\"Age\" [shape = box", fixed = TRUE)
   expect_error(condition_on(dag, "Agee"), "Not in the DAG: Agee")
 })
 
@@ -70,7 +70,7 @@ test_that("a composite is caused by the records it combines", {
   expect_setequal(arrows(composite, "A or B"), c("A* + A or B", "B* + A or B"))
   expect_match(
     plot(restrict_to(composite, "A or B"))$x$diagram,
-    "\"A or B\" [shape = square, color = orange]",
+    "\"A or B\" [shape = box, color = orange,",
     fixed = TRUE
   )
   expect_error(add_composite(dag, "A or B", of = "A*"), "two or more records")

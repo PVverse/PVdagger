@@ -83,7 +83,7 @@ add_collider <- function(dag, name, drug = "", event = "",
 #' the variable it stands for, but removes it only if nobody without that variable
 #' has the surrogate. Even a few exceptions leave bias, and with more of them it can
 #' be larger than without restricting. The absence of the surrogate says little, so
-#' do not exclude or stratify by it (see [restrict_to()]).
+#' do not exclude, stratify by or adjust for it (see [restrict_to()]).
 #'
 #' @param dag A DAG created with [pv_dag()].
 #' @param name Character. The names of one or more surrogates.

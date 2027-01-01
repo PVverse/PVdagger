@@ -184,5 +184,13 @@ test_that("arrows take the colour of the bias they belong to", {
   expect_equal(colors(mixed)[["A B"]], "crimson")
   expect_equal(colors(mixed)[["A C"]], "blue")
 
-  expect_match(plot(dag)$x$diagram, "\"Neg\" -> \"E\" [label = \"-\", color = blue", fixed = TRUE)
+  expect_match(plot(dag)$x$diagram, "\"Neg\" -> \"E\" [headlabel = \"-\", color = blue", fixed = TRUE)
+})
+
+test_that("Rd and Re are spelled out in the paths and in the drawing", {
+  dag <- pv_dag("D", "E") |> add_drug_competition("D2")
+  expect_equal(bias_paths(dag)$path, "D* -> Any drug reported <- D2* <- D2 -> E -> E*")
+  diagram <- plot(dag)$x$diagram
+  expect_match(diagram, "\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]", fixed = TRUE)
+  expect_match(diagram, "\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]", fixed = TRUE)
 })

@@ -6,7 +6,8 @@
 #' `plot()` to draw it.
 #'
 #' `Rd` and `Re` stand for a report having at least one drug and at least one
-#' event. They are drawn as squares because the data only contain such reports.
+#' event. They are drawn as rectangles, "Any drug reported" and "Any event reported",
+#' because the data only contain such reports.
 #'
 #' @param drug,event Character. The names of the drug and of the event.
 #' @param scenario Character. What to show between drug and event: "inquiry"
@@ -63,7 +64,7 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
 #'   "measurement" for how it is recorded, or "reporting" for the reporting
 #'   process.
 #' @param conditioned Logical. Whether the variable is conditioned on. If so, it
-#'   is drawn as a square.
+#'   is drawn as a rectangle.
 #' @param group Character. The title of a box to draw the variables in. By
 #'   default they are not in a box.
 #' @param selected_when Character. For a collider that is conditioned on, whether
@@ -93,7 +94,7 @@ add_variable <- function(dag, name, role = c("construct", "measurement", "report
   if (anyDuplicated(all_names)) {
     stop("Already in the DAG: ", toString(unique(all_names[duplicated(all_names)])), ".", call. = FALSE)
   }
-  # Set by add_measurement(), by restrict_to(), exclude() and stratify_by(), and by
+  # Set by add_measurement(), by restrict_to() and the other methods, and by
   # add_surrogate()
   absence <- "ambiguous"
   method <- surrogate_of <- ""
@@ -142,6 +143,14 @@ has_cycle <- function(edges) {
 #' causing bias, or causing bias in an unclear direction. An arrow on several
 #' biasing paths takes the colour of the shortest one.
 #'
+#' Arrows with no sign are marked "+/-". The "+" of the arrows to `Rd` and `Re` is
+#' not drawn, as reporting a drug always means that a drug is reported.
+#'
+#' Variables that are conditioned on are rectangles. They are gold and say "only
+#' with" after [restrict_to()], grey and "only without" after [exclude()], half
+#' gold and "by stratum" after [stratify_by()], and pale gold and "adjusted" after
+#' [adjust_for()].
+#'
 #' @param x A DAG created with [pv_dag()].
 #' @param show Character. How much to draw: "causal" for the constructs only,
 #'   "measurement" to add how they are measured, or "reporting" (the default)
@@ -165,6 +174,22 @@ print.pv_dag <- function(x, ...) {
   invisible(x)
 }
 
+# How restrict_to(), exclude(), stratify_by() and adjust_for() change the look of the nodes
+method_style <- function(nodes) {
+  text <- c(
+    restrict = "only with", exclude = "only without",
+    stratify = "by stratum", adjust = "adjusted"
+  )
+  fill <- c(
+    restrict = "fillcolor = gold", exclude = "fillcolor = lightgrey",
+    stratify = "style = striped, fillcolor = 'gold:white'",
+    adjust = "fillcolor = lightgoldenrod1"
+  )
+  ifelse(nodes$method == "", "", paste0(
+    ", label = '", escape_quotes(nodes$name), "\\n", text[nodes$method], "', ", fill[nodes$method]
+  ))
+}
+
 # Translate a DAG into Graphviz code
 as_dot <- function(dag, show, rankdir) {
   quoted <- function(x) paste0("'", escape_quotes(x), "'")
@@ -186,20 +211,26 @@ as_dot <- function(dag, show, rankdir) {
     ))
   }
   edges <- edges[edges$from %in% nodes$name & edges$to %in% nodes$name, ]
+  unsigned <- edges$sign == "" & !(edges$from == dag$drug & edges$to == dag$event)
+  obvious <- edges$sign == "+" & edges$to %in% c("Rd", "Re")
+  edges$sign <- ifelse(unsigned, "+/-", ifelse(obvious, "", edges$sign))
 
   colors <- c(construct = "brown", measurement = "orange", reporting = "pink")
   node_lines <- paste0(
-    quoted(nodes$name), " [shape = ", ifelse(nodes$conditioned, "square", "ellipse"),
-    ", color = ", ifelse(nodes$surrogate_of == "", colors[nodes$role], "peru"), "]"
+    quoted(nodes$name), " [shape = ", ifelse(nodes$conditioned, "box", "ellipse"),
+    ", color = ", ifelse(nodes$surrogate_of == "", colors[nodes$role], "peru"),
+    method_style(nodes),
+    ifelse(nodes$name == "Rd", ", label = 'Any drug\\nreported'", ""),
+    ifelse(nodes$name == "Re", ", label = 'Any event\\nreported'", ""), "]"
   )
   edge_lines <- paste0(
-    quoted(edges$from), " -> ", quoted(edges$to), " [label = ", quoted(edges$sign),
+    quoted(edges$from), " -> ", quoted(edges$to), " [headlabel = ", quoted(edges$sign),
     ", color = ", edges$color, ", style = ", edges$style, "]"
   )
   boxes <- setdiff(unique(nodes$group), "")
   box_lines <- vapply(seq_along(boxes), function(i) {
     paste0(
-      "subgraph cluster_", i, " { style = bold; labeljust = l; color = ",
+      "subgraph cluster_", i, " { style = bold; labeljust = r; color = ",
       if (i == 1) "lemonchiffon1" else "lightgrey", "; label = ", quoted(boxes[i]), ";\n",
       paste(node_lines[nodes$group == boxes[i]], collapse = "\n"), " }"
     )
@@ -209,6 +240,7 @@ as_dot <- function(dag, show, rankdir) {
     "digraph DAG {",
     paste0("graph [layout = dot, newrank = true, rankdir = ", rankdir, "]"),
     "node [style = filled, fillcolor = white, penwidth = 3]",
+    "edge [labeldistance = 2.2]",
     box_lines,
     node_lines[nodes$group == ""],
     edge_lines,

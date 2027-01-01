@@ -11,13 +11,13 @@
 #' the reports with the collider are excluded. A "positive"
 #' bias can create or inflate a signal and a "negative" one can hide it. The
 #' direction is "unclear" if an arrow has no sign, or if the analysis is stratified
-#' by a collider. The DAG says nothing about the
+#' by a collider or adjusted for it. The DAG says nothing about the
 #' size of a bias, or about which one prevails when they oppose each other.
 #'
-#' `Rd` and `Re` mean that a report has at least one drug and at least one event,
-#' so the drugs, and the events, reported compete with each other. By default,
-#' this is the only bias they cause. In strict d-separation they would also open
-#' every collider that affects reporting.
+#' `Rd` ("Any drug reported") and `Re` ("Any event reported") mean that a report has
+#' at least one drug and at least one event, so the drugs, and the events, reported
+#' compete with each other. By default, this is the only bias they cause. In strict
+#' d-separation they would also open every collider that affects reporting.
 #'
 #' Reports are often incomplete or wrong, so conditioning on a record, such as
 #' "Migraine*", never removes the paths through the variable it measures. They stay
@@ -120,6 +120,8 @@ is_causal <- function(dag, path) {
 path_text <- function(dag, path) {
   nodes <- path_nodes(dag, path)
   arrows <- ifelse(dag$edges$to[path] == nodes[-1], " -> ", " <- ")
+  nodes[nodes == "Rd"] <- "Any drug reported"
+  nodes[nodes == "Re"] <- "Any event reported"
   paste0(nodes[1], paste0(arrows, nodes[-1], collapse = ""))
 }
 
@@ -162,7 +164,8 @@ path_note <- function(dag, path) {
     } else {
       paste0(
         "may be amplified: the absence of ", record, " is ambiguous",
-        if (node$method == "stratify") ", so use only the stratum that records it"
+        if (node$method == "stratify") ", so use only the stratum that records it",
+        if (node$method == "adjust") ", and adjusting pools the reports with and without it"
       )
     }
   }, character(1))
@@ -191,7 +194,7 @@ is_excluded <- function(dag, collider) {
   }
   opened_by <- dag$nodes$conditioned & dag$nodes$name %in% setdiff(consequences, c("Rd", "Re"))
   method <- unique(dag$nodes$method[opened_by] == "exclude")
-  if (any(dag$nodes$method[opened_by] == "stratify") || length(method) > 1) {
+  if (any(dag$nodes$method[opened_by] %in% c("stratify", "adjust")) || length(method) > 1) {
     return(NA)
   }
   isTRUE(method)

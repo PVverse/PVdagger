@@ -4,13 +4,16 @@
 \alias{restrict_to}
 \alias{exclude}
 \alias{stratify_by}
-\title{Restrict to, exclude or stratify by what is recorded}
+\alias{adjust_for}
+\title{Restrict to, exclude, stratify by or adjust for what is recorded}
 \usage{
 restrict_to(dag, name)
 
 exclude(dag, name)
 
 stratify_by(dag, name)
+
+adjust_for(dag, name)
 }
 \arguments{
 \item{dag}{A DAG created with \code{\link[=pv_dag]{pv_dag()}}.}
@@ -21,12 +24,14 @@ stratify_by(dag, name)
 The DAG with the variables conditioned on.
 }
 \description{
-Three ways to condition on a measurement, such as "Migraine*":
+Four ways to condition on a measurement, such as "Migraine*":
 \itemize{
 \item \code{restrict_to()} keeps only the reports that record it.
 \item \code{exclude()} removes the reports that record it.
-\item \code{stratify_by()} analyses the reports with and without it separately, or
-adjusts for it, for example in a regression with an interaction.
+\item \code{stratify_by()} analyses the reports with and without it separately, with one
+result for each.
+\item \code{adjust_for()} pools the reports with and without it in one adjusted result,
+for example with Mantel-Haenszel or a regression.
 }
 }
 \details{
@@ -40,8 +45,8 @@ note. The method most likely to reduce a bias depends on the bias:
 the reports that record it. Among the others, users of the drug may still
 have the indication while users of other drugs do not, so excluding, or
 pooling the strata, can even amplify the bias.
-\item Confounding by a variable recorded reliably, such as sex: stratify, which
-keeps all the reports.
+\item Confounding by a variable recorded reliably, such as sex: stratify or adjust,
+which keep all the reports. Stratify if the effect may differ between strata.
 \item Competition and background dilution: exclude the competitor. These biases
 come from what is recorded, so its absence is not a problem. Other competitors
 remain. If the competitor is also a confounder, for example a co-prescribed

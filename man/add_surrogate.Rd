@@ -25,7 +25,7 @@ Restricting to the reports that record the surrogate can reduce the bias caused 
 the variable it stands for, but removes it only if nobody without that variable
 has the surrogate. Even a few exceptions leave bias, and with more of them it can
 be larger than without restricting. The absence of the surrogate says little, so
-do not exclude or stratify by it (see \code{\link[=restrict_to]{restrict_to()}}).
+do not exclude, stratify by or adjust for it (see \code{\link[=restrict_to]{restrict_to()}}).
 }
 \examples{
 dag <- pv_dag("Aripiprazole", "Impulsivity") |>
