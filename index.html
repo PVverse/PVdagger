@@ -36,7 +36,14 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="articles/PVdagger.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/biases.html">Thinking about bias in disproportionality analysis</a></li>
+  </ul>
+</li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -56,7 +63,8 @@
 </div>
 <!-- badges: start -->
 <!-- badges: end -->
-<p>The goal of PVdagger is to support the visualization and sharing of causal assumptions in pharmacovigilance, using Directed Acyclic Graphs.</p>
+<p>The goal of PVdagger is to support the visualization and sharing of causal assumptions in pharmacovigilance, using Directed Acyclic Graphs (DAGs).</p>
+<p>You say what you assume about a drug, an event and the way they are reported. PVdagger draws it, lists the biases that follow from it and their direction, and shows what different analyses could do about them.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -68,63 +76,128 @@
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
-<p>This is how to draw the causal inquiry, together with the two possible scenarios.</p>
+<p>Does aripiprazole cause impulsivity? Start from this question, and add one assumption at a time:</p>
+<ul>
+<li>Bipolar disorder is a reason to take aripiprazole, and can itself cause impulsivity. It is often not recorded, but the use of lithium can stand for it.</li>
+<li>After a warning by the FDA, both the drug and the event are reported more.</li>
+<li>Dopamine agonists also cause impulsivity, and make it more common in the other reports.</li>
+</ul>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pvverse.github.io/pv_dagger/">PVdagger</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; Loading required package: DiagrammeR</span></span>
-<span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>, scenario <span class="op">=</span> <span class="st">"inquiry"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>, scenario <span class="op">=</span> <span class="st">"causal"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>, scenario <span class="op">=</span> <span class="st">"non-causal"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/D_E_inquiry.png" alt="“”"><img src="reference/figures/D_E_causal.png" alt="“”"><img src="reference/figures/D_E_no.png" alt="“”"></p>
-<p>This is how to draw confounders and colliders</p>
+<span></span>
+<span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Aripiprazole"</span>, <span class="st">"Impulsivity"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/add_confounder.html">add_confounder</a></span><span class="op">(</span><span class="st">"Bipolar disorder"</span>, drug <span class="op">=</span> <span class="st">"+"</span>, event <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/add_measurement.html">add_measurement</a></span><span class="op">(</span><span class="st">"Bipolar disorder"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/add_surrogate.html">add_surrogate</a></span><span class="op">(</span><span class="st">"Lithium"</span>, of <span class="op">=</span> <span class="st">"Bipolar disorder"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/add_reporting_factor.html">add_notoriety</a></span><span class="op">(</span><span class="st">"FDA warning"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/add_drug_competition.html">add_drug_competition</a></span><span class="op">(</span><span class="st">"Dopamine agonists"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">dag</span>, legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-example-1.png" alt="DAG of aripiprazole and impulsivity, with confounding by bipolar disorder and lithium as its surrogate, notoriety bias from an FDA warning, and competition by dopamine agonists. Arrows are red for positive bias and blue for negative bias." width="100%"></p>
+<p>Names with a <code>*</code> are what is recorded, which can differ from what happened. <code><a href="reference/bias_paths.html">bias_paths()</a></code> lists the biases:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>,</span>
-<span>  label_inquiry <span class="op">=</span> <span class="st">""</span>, scenario <span class="op">=</span> <span class="st">"non-causal"</span>,</span>
-<span>  confounder_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C"</span><span class="op">)</span>, signs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">""</span>, <span class="st">""</span><span class="op">)</span>,</span>
-<span>    label <span class="op">=</span> <span class="st">""</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>,</span>
-<span>  label_inquiry <span class="op">=</span> <span class="st">""</span>, scenario <span class="op">=</span> <span class="st">"non-causal"</span>,</span>
-<span>  collider_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span><span class="op">)</span>, signs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">""</span>, <span class="st">""</span><span class="op">)</span>,</span>
-<span>    label <span class="op">=</span> <span class="st">""</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/confounder.png" alt="“”"><img src="reference/figures/collider.png" alt="“”"> This is how to add measurements and draw ascertainment bias</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                                                                                           path</span></span>
+<span><span class="co">#&gt; 1                                                                 Aripiprazole* &lt;- FDA warning -&gt; Impulsivity*</span></span>
+<span><span class="co">#&gt; 2                             Aripiprazole* &lt;- Aripiprazole &lt;- Bipolar disorder -&gt; Impulsivity -&gt; Impulsivity*</span></span>
+<span><span class="co">#&gt; 3 Aripiprazole* -&gt; Any drug reported &lt;- Dopamine agonists* &lt;- Dopamine agonists -&gt; Impulsivity -&gt; Impulsivity*</span></span>
+<span><span class="co">#&gt;       bias note</span></span>
+<span><span class="co">#&gt; 1 positive     </span></span>
+<span><span class="co">#&gt; 2 positive     </span></span>
+<span><span class="co">#&gt; 3 negative</span></span></code></pre></div>
+<p>An analysis can now be added to the DAG. Here, only the reports with a record of bipolar disorder or lithium are kept, those with dopamine agonists are excluded, and the analysis is limited to the time before the warning:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>,</span>
-<span>  scenario <span class="op">=</span> <span class="st">"inquiry"</span>, add_measurements <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  label_inquiry <span class="op">=</span> <span class="st">""</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>,</span>
-<span>  scenario <span class="op">=</span> <span class="st">"non-causal"</span>, add_measurements <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ascertainment_drug <span class="op">=</span> <span class="st">""</span>,</span>
-<span>  label_inquiry <span class="op">=</span> <span class="st">""</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>,</span>
-<span>  scenario <span class="op">=</span> <span class="st">"non-causal"</span>, add_measurements <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  ascertainment_event <span class="op">=</span> <span class="st">""</span>,</span>
-<span>  label_inquiry <span class="op">=</span> <span class="st">""</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/measurement.png" alt="“”"><img src="reference/figures/ascertainment.png" alt="“”"><img src="reference/figures/ascertainment_event.png" alt="“”"> This is how to add reporting</p>
+<code class="sourceCode R"><span><span class="va">analysis</span> <span class="op">&lt;-</span> <span class="va">dag</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/add_composite.html">add_composite</a></span><span class="op">(</span><span class="st">"Disorder or lithium"</span>, of <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bipolar disorder*"</span>, <span class="st">"Lithium*"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/restrict_to.html">restrict_to</a></span><span class="op">(</span><span class="st">"Disorder or lithium"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/restrict_to.html">exclude</a></span><span class="op">(</span><span class="st">"Dopamine agonists*"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/condition_on.html">condition_on</a></span><span class="op">(</span><span class="st">"FDA warning"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-analysis-1.png" alt="The same DAG, where the record of bipolar disorder or lithium is marked as only with, the record of dopamine agonists as only without, and the FDA warning as conditioned on. Only the arrows from bipolar disorder are still red." width="100%"></p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>,</span>
-<span>  scenario <span class="op">=</span> <span class="st">"inquiry"</span>, add_measurements <span class="op">=</span> <span class="cn">TRUE</span>, add_reporting <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  label_inquiry <span class="op">=</span> <span class="st">""</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/reporting.png" alt="“”"> This is how to add reporting biases</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                                                               path     bias</span></span>
+<span><span class="co">#&gt; 1 Aripiprazole* &lt;- Aripiprazole &lt;- Bipolar disorder -&gt; Impulsivity -&gt; Impulsivity* positive</span></span>
+<span><span class="co">#&gt;                                                                                                                      note</span></span>
+<span><span class="co">#&gt; 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true</span></span></code></pre></div>
+<p>Confounding by bipolar disorder is still listed, with what would be needed to remove it. Reports are often incomplete or wrong, so conditioning on what they record can reduce a bias, but is never certain to remove it.</p>
+<p>This example is simplified from <a href="https://doi.org/10.1007/s40264-025-01628-4" class="external-link">Fusaroli et al.</a>, which explains the method.</p>
+</div>
+<div class="section level2">
+<h2 id="what-you-can-add">What you can add<a class="anchor" aria-label="anchor" href="#what-you-can-add"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>To</th>
+<th>Use</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Start from the causal question</td>
+<td><code><a href="reference/pv_dag.html">pv_dag()</a></code></td>
+</tr>
+<tr>
+<td>Add causal structures</td>
+<td>
+<code><a href="reference/add_confounder.html">add_confounder()</a></code>, <code><a href="reference/add_collider.html">add_collider()</a></code>, <code><a href="reference/add_confounder.html">add_mediator()</a></code>
+</td>
+</tr>
+<tr>
+<td>Say how variables are recorded</td>
+<td>
+<code><a href="reference/add_measurement.html">add_measurement()</a></code>, <code><a href="reference/add_surrogate.html">add_surrogate()</a></code>, <code><a href="reference/add_composite.html">add_composite()</a></code>
+</td>
+</tr>
+<tr>
+<td>Add biases from the other reports</td>
+<td>
+<code><a href="reference/add_drug_competition.html">add_drug_competition()</a></code>, <code><a href="reference/add_drug_competition.html">add_event_competition()</a></code>, <code><a href="reference/add_drug_competition.html">add_background_dilution()</a></code>
+</td>
+</tr>
+<tr>
+<td>Add biases from how reports are made</td>
+<td>
+<code><a href="reference/add_reporting_factor.html">add_notoriety()</a></code>, <code><a href="reference/add_reporting_factor.html">add_reporting_factor()</a></code>, <code><a href="reference/add_ascertainment.html">add_ascertainment()</a></code>, <code><a href="reference/add_suspicion.html">add_suspicion()</a></code>, <code><a href="reference/add_misrecorded_indication.html">add_misrecorded_indication()</a></code>
+</td>
+</tr>
+<tr>
+<td>Add anything else</td>
+<td>
+<code><a href="reference/add_variable.html">add_variable()</a></code>, <code><a href="reference/add_variable.html">add_arrow()</a></code>
+</td>
+</tr>
+<tr>
+<td>Describe the analysis</td>
+<td>
+<code><a href="reference/restrict_to.html">restrict_to()</a></code>, <code><a href="reference/restrict_to.html">exclude()</a></code>, <code><a href="reference/restrict_to.html">stratify_by()</a></code>, <code><a href="reference/restrict_to.html">adjust_for()</a></code>, <code><a href="reference/condition_on.html">condition_on()</a></code>
+</td>
+</tr>
+<tr>
+<td>See the result</td>
+<td>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="reference/bias_paths.html">bias_paths()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="common-dags-in-one-call">Common DAGs in one call<a class="anchor" aria-label="anchor" href="#common-dags-in-one-call"></a>
+</h2>
+<p><code><a href="reference/create_dag.html">create_dag()</a></code> draws the most common structures in one call. It does not list the biases.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/create_dag.html">create_dag</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"E"</span>,</span>
-<span>  scenario <span class="op">=</span> <span class="st">"non-causal"</span>, notoriety_bias <span class="op">=</span> <span class="st">"Notoriety"</span>, add_measurements <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  label_inquiry <span class="op">=</span> <span class="st">"Causal Inquiry"</span>, drug_competition_bias <span class="op">=</span> <span class="st">"D2"</span>,</span>
+<span>  scenario <span class="op">=</span> <span class="st">"non-causal"</span>, add_measurements <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  notoriety_bias <span class="op">=</span> <span class="st">"Notoriety"</span>, drug_competition_bias <span class="op">=</span> <span class="st">"D2"</span>,</span>
 <span>  event_competition_bias <span class="op">=</span> <span class="st">"E2"</span>,</span>
 <span>  background_dilution <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>drug <span class="op">=</span> <span class="st">"D3"</span>, event <span class="op">=</span> <span class="st">"E3"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<figure><img src="reference/figures/reporting_biases.png" alt="“”"><figcaption aria-hidden="true">
-“”
-</figcaption></figure>
+<p><img src="reference/figures/README-create_dag-1.png" alt="DAG of a drug D and an event E with no causal effect, with notoriety bias, drug competition, event competition and background dilution." width="50%"></p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="license">
