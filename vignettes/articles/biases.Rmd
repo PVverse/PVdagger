@@ -1,10 +1,5 @@
 ---
 title: "Thinking about bias in disproportionality analysis"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Thinking about bias in disproportionality analysis}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
