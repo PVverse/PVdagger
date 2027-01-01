@@ -38,19 +38,22 @@ condition_on <- function(dag, name) {
 #' true, unless its absence is "informative" (see [add_measurement()]). [bias_paths()]
 #' therefore keeps listing the paths through the variable that is measured, with a
 #' note. The method most likely to reduce a bias depends on the bias:
-#' * Confounding by an indication, comorbidity or co-prescribed drug: restrict to
-#'   the reports that record it. Among the others, users of the drug may still
-#'   have the indication while users of other drugs do not, so excluding, or
-#'   pooling the strata, can even amplify the bias.
+#' * Confounding by an indication or comorbidity: restrict to the reports that
+#'   record it. Among the others, users of the drug may still have the indication
+#'   while users of other drugs do not, so excluding, or pooling the strata, can
+#'   even amplify the bias.
+#' * Confounding by a co-prescribed drug: restrict to the reports that record it, or
+#'   exclude them if the drug is recorded in most of the reports of people taking it.
 #' * Confounding by a variable recorded reliably, such as sex: stratify or adjust,
 #'   which keep all the reports. Stratify if the effect may differ between strata.
 #' * Competition and background dilution: exclude the competitor. These biases
 #'   come from what is recorded, so its absence is not a problem. Other competitors
-#'   remain. If the competitor is also a confounder, for example a co-prescribed
-#'   drug, restrict instead.
+#'   remain. If the competitor is also a confounder, see co-prescribed drugs above.
 #' * Colliders and mediators: do not condition on them.
 #'
-#' Restricting leaves fewer reports, and the results may not apply to the others.
+#' Restricting leaves fewer reports, and the results may not apply to the others. It
+#' can also amplify masking: among the reports with an indication, other drugs for it
+#' are more common, and if they cause the event too, they compete more.
 #'
 #' @inheritParams condition_on
 #'
@@ -59,6 +62,10 @@ condition_on <- function(dag, name) {
 #'   Inference Tools for Pharmacovigilance: Using Causal Graphs to Identify and
 #'   Address Biases in Disproportionality Analysis. Drug Safety.
 #'   \doi{10.1007/s40264-025-01628-4}
+#'
+#'   Fusaroli M, Sartori D, van Puijenbroek EP, Norén GN. Charting and Sidestepping
+#'   the Pitfalls of Disproportionality Analysis. Drug Safety.
+#'   \doi{10.1007/s40264-025-01604-y}
 #' @export
 #'
 #' @examples
