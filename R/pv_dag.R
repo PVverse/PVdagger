@@ -36,7 +36,8 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
       nodes = data.frame(
         name = character(), role = character(),
         conditioned = logical(), group = character(),
-        selected_when = character(), absence = character(), method = character()
+        selected_when = character(), absence = character(), method = character(),
+        surrogate_of = character()
       ),
       edges = data.frame(from = character(), to = character(), sign = character())
     ),
@@ -92,11 +93,12 @@ add_variable <- function(dag, name, role = c("construct", "measurement", "report
   if (anyDuplicated(all_names)) {
     stop("Already in the DAG: ", toString(unique(all_names[duplicated(all_names)])), ".", call. = FALSE)
   }
-  # Set by add_measurement() and by restrict_to(), exclude() and stratify_by()
+  # Set by add_measurement(), by restrict_to(), exclude() and stratify_by(), and by
+  # add_surrogate()
   absence <- "ambiguous"
-  method <- ""
+  method <- surrogate_of <- ""
   dag$nodes <- rbind(dag$nodes, data.frame(
-    name, role, conditioned, group, selected_when, absence, method
+    name, role, conditioned, group, selected_when, absence, method, surrogate_of
   ))
   dag
 }
@@ -188,7 +190,7 @@ as_dot <- function(dag, show, rankdir) {
   colors <- c(construct = "brown", measurement = "orange", reporting = "pink")
   node_lines <- paste0(
     quoted(nodes$name), " [shape = ", ifelse(nodes$conditioned, "square", "ellipse"),
-    ", color = ", colors[nodes$role], "]"
+    ", color = ", ifelse(nodes$surrogate_of == "", colors[nodes$role], "peru"), "]"
   )
   edge_lines <- paste0(
     quoted(edges$from), " -> ", quoted(edges$to), " [label = ", quoted(edges$sign),

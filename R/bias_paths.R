@@ -19,14 +19,21 @@
 #' this is the only bias they cause. In strict d-separation they would also open
 #' every collider that affects reporting.
 #'
+#' Reports are often incomplete or wrong, so conditioning on a record, such as
+#' "Migraine*", never removes the paths through the variable it measures. They stay
+#' in the list, with a `note` on what would be needed to close them. A path that is
+#' not listed is closed if the DAG is right, which does not mean that the reports
+#' are free from bias.
+#'
 #' @param dag A DAG created with [pv_dag()].
 #' @param all Logical. By default, a path is listed only if it is the shortest one
 #'   through at least one of its arrows. If `TRUE`, all of them are listed,
 #'   including those only open in strict d-separation.
 #'
 #' @return A data frame with one row per path, from the shortest, and its `bias`:
-#'   "positive", "negative" or "unclear". If the analysis conditions on a record
-#'   that does not remove the bias, the `note` says why (see [restrict_to()]).
+#'   "positive", "negative" or "unclear". If the analysis conditions on the
+#'   record of a variable on the path, the `note` says when this would close it, or
+#'   why it does not (see [restrict_to()]).
 #' @export
 #'
 #' @examples
@@ -55,7 +62,7 @@ bias_paths <- function(dag, all = FALSE) {
 find_paths <- function(dag, strict = FALSE) {
   paths <- open_paths(
     dag$edges,
-    conditioned = known_names(dag),
+    conditioned = dag$nodes$name[dag$nodes$conditioned],
     start = paste0(dag$drug, "*"),
     end = paste0(dag$event, "*"),
     direct = if (strict) character() else c("Rd", "Re")
@@ -131,22 +138,48 @@ path_direction <- function(dag, path) {
   if ((sum(signs == "-") + sum(either) + sum(excluded)) %% 2 == 0) "positive" else "negative"
 }
 
-# The variables on the path, other than colliders, with a record that is conditioned
-# on but does not tell whether they are present
+# What the records conditioned on tell about the variables on the path, other than
+# colliders. A record never closes the path for certain, as it can be wrong
 path_note <- function(dag, path) {
   targets <- dag$edges$to[path]
   colliders <- targets[duplicated(targets)]
-  measured <- paste0(setdiff(path_nodes(dag, path), c(core_names(dag), colliders)), "*")
-  records <- dag$nodes[dag$nodes$name %in% measured & dag$nodes$conditioned &
-    dag$nodes$method != "restrict" & dag$nodes$absence == "ambiguous", ]
-  if (nrow(records) == 0) {
-    return("")
-  }
-  paste0(
-    "may be amplified: the absence of ", records$name, " is ambiguous",
-    ifelse(records$method == "stratify", ", so use only the stratum that records it", ""),
-    collapse = "; "
-  )
+  variables <- setdiff(path_nodes(dag, path), c(core_names(dag), colliders))
+  notes <- vapply(dag$nodes$name[dag$nodes$conditioned], function(record) {
+    node <- dag$nodes[dag$nodes$name == record, ]
+    records <- combined_records(dag, record)
+    told <- intersect(variables, Reduce(intersect, lapply(records, told_by, dag = dag)))
+    if (length(told) == 0) {
+      ""
+    } else if (node$method == "restrict") {
+      names <- sub("\\*$", "", records)
+      paste("closed only if", paste0(
+        ifelse(names %in% told, "", paste(names, "is specific to", told[1], "and ")),
+        records, " is always true",
+        collapse = " and "
+      ))
+    } else if (node$absence == "informative") {
+      paste("closed only if", record, "is recorded without errors")
+    } else {
+      paste0(
+        "may be amplified: the absence of ", record, " is ambiguous",
+        if (node$method == "stratify") ", so use only the stratum that records it"
+      )
+    }
+  }, character(1))
+  paste(notes[notes != ""], collapse = "; ")
+}
+
+# The records that a composite combines, or the record itself
+combined_records <- function(dag, record) {
+  causes <- dag$edges$from[dag$edges$to == record]
+  records <- causes[dag$nodes$role[match(causes, dag$nodes$name)] == "measurement"]
+  if (length(records)) records else record
+}
+
+# The variable that a record measures and, if it is a surrogate, the one it stands for
+told_by <- function(dag, record) {
+  measured <- dag$edges$from[dag$edges$to == record & paste0(dag$edges$from, "*") == record]
+  c(measured, dag$nodes$surrogate_of[dag$nodes$name %in% measured])
 }
 
 # Whether a collider is open because it, or a consequence of it, is excluded. The

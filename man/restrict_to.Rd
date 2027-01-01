@@ -30,9 +30,11 @@ adjusts for it, for example in a regression with an interaction.
 }
 }
 \details{
-If something is recorded, it is assumed to be true. If it is not, it may still
-be true, unless its absence is "informative" (see \code{\link[=add_measurement]{add_measurement()}}). The
-best method therefore depends on the bias:
+None of them is certain to remove a bias. What is recorded is usually true, but
+can be wrong or lack details, such as severity. What is not recorded may still be
+true, unless its absence is "informative" (see \code{\link[=add_measurement]{add_measurement()}}). \code{\link[=bias_paths]{bias_paths()}}
+therefore keeps listing the paths through the variable that is measured, with a
+note. The method most likely to reduce a bias depends on the bias:
 \itemize{
 \item Confounding by an indication, comorbidity or co-prescribed drug: restrict to
 the reports that record it. Among the others, users of the drug may still
@@ -41,8 +43,9 @@ pooling the strata, can even amplify the bias.
 \item Confounding by a variable recorded reliably, such as sex: stratify, which
 keeps all the reports.
 \item Competition and background dilution: exclude the competitor. These biases
-come from what is recorded, so its absence is not a problem. If the competitor
-is also a confounder, for example a co-prescribed drug, restrict instead.
+come from what is recorded, so its absence is not a problem. Other competitors
+remain. If the competitor is also a confounder, for example a co-prescribed
+drug, restrict instead.
 \item Colliders and mediators: do not condition on them.
 }
 
@@ -55,7 +58,7 @@ dag <- pv_dag("Drug A", "Bleeding") |>
   add_drug_competition("Drug B")
 bias_paths(dag)
 
-# Excluding only works for the competing drug
+# Excluding only closes the path of the competing drug
 bias_paths(exclude(dag, c("Migraine*", "Drug B*")))
 
 dag |>

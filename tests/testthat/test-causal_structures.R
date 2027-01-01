@@ -52,3 +52,28 @@ test_that("variables in the DAG can be conditioned on", {
   expect_match(plot(dag)$x$diagram, "\"Age\" [shape = square", fixed = TRUE)
   expect_error(condition_on(dag, "Agee"), "Not in the DAG: Agee")
 })
+
+test_that("a surrogate is caused by the variable it stands for, and is recorded", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder("Bipolar disorder", drug = "+", event = "+") |>
+    add_surrogate("Lithium", of = "Bipolar disorder")
+  expect_setequal(arrows(dag, "Lithium"), c("Bipolar disorder + Lithium", "Lithium + Lithium*"))
+  expect_match(plot(dag)$x$diagram, "\"Lithium\" [shape = ellipse, color = peru]", fixed = TRUE)
+  expect_error(add_surrogate(dag, "Valproate", of = "Bipolar"), "Not in the DAG: Bipolar")
+})
+
+test_that("a composite is caused by the records it combines", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder(c("A", "B")) |>
+    add_measurement(c("A", "B"))
+  composite <- add_composite(dag, "A or B", of = c("A*", "B*"))
+  expect_setequal(arrows(composite, "A or B"), c("A* + A or B", "B* + A or B"))
+  expect_match(
+    plot(restrict_to(composite, "A or B"))$x$diagram,
+    "\"A or B\" [shape = square, color = orange]",
+    fixed = TRUE
+  )
+  expect_error(add_composite(dag, "A or B", of = "A*"), "two or more records")
+  expect_error(add_composite(dag, "A or B", of = c("A", "B")), "two or more records")
+  expect_error(add_composite(dag, "A or D", of = c("A*", "D*")), "two or more records")
+})
