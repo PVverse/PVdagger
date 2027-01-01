@@ -44,37 +44,37 @@ create_dag(
 - confounder_path:
 
   List. A list containing nodes and signs (and potentially direction)
-  for the confounder path. By deafault it does not show it.
+  for the confounder path. By default it does not show it.
 
 - surrogate_confounder:
 
   List. A list containing the surrogate confounder and its root. By
-  deafault it does not show it.
+  default it does not show it.
 
 - collider_path:
 
   List. A list containing nodes and signs for the collider path. By
-  deafault it does not show it.
+  default it does not show it.
 
 - notoriety_bias:
 
-  Character. The notoriety bias variable. By deafault it does not show
+  Character. The notoriety bias variable. By default it does not show
   it.
 
 - drug_competition_bias:
 
-  Character. The drug competition bias variable. By deafault it does not
+  Character. The drug competition bias variable. By default it does not
   show it.
 
 - event_competition_bias:
 
-  Character. The event competition bias variable. By deafault it does
-  not show it.
+  Character. The event competition bias variable. By default it does not
+  show it.
 
 - background_dilution:
 
   List. A list containing the drug and event for background dilution. By
-  deafault it does not show it.
+  default it does not show it.
 
 - add_measurements:
 
@@ -82,7 +82,7 @@ create_dag(
 
 - add_reporting:
 
-  Logical. Whether to add reporting Default is FALSE.
+  Logical. Whether to add reporting. Default is FALSE.
 
 - ascertainment_drug:
 
@@ -112,6 +112,15 @@ create_dag(
 ## Value
 
 A DAG created using the `DiagrammeR` package.
+
+## Details
+
+For new work, we recommend
+[`pv_dag()`](https://pvverse.github.io/PVdagger/reference/pv_dag.md). It
+is more flexible, and
+[`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md)
+can then list the biases and their direction. `create_dag()` is kept for
+existing code.
 
 ## Examples
 

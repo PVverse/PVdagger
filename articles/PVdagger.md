@@ -159,7 +159,7 @@ other drugs most likely do not. Among these reports, levothyroxine still
 comes with an unrecorded cause of weight gain, so the bias remains and
 can even be larger. Adjusting pools them with the others. For a real
 case, see [insulin and ischaemic
-stroke](https://pvverse.github.io/PVdagger/articles/biases.md).
+stroke](https://pvverse.github.io/PVdagger/articles/biases.html).
 
 It is safer to keep only the reports that record the indication or its
 surrogate. For the other two biases:
@@ -216,8 +216,8 @@ can disagree with them.
 ## Where to go next
 
 - [Thinking about bias in disproportionality
-  analysis](https://pvverse.github.io/PVdagger/articles/biases.md) goes
-  through the main biases with real cases.
+  analysis](https://pvverse.github.io/PVdagger/articles/biases.html)
+  goes through the main biases with real cases.
 - [`?add_confounder`](https://pvverse.github.io/PVdagger/reference/add_confounder.md)
   and
   [`?add_drug_competition`](https://pvverse.github.io/PVdagger/reference/add_drug_competition.md)
