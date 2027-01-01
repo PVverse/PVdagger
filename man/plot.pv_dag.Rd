@@ -28,6 +28,9 @@ causing bias, or causing bias in an unclear direction. An arrow on several
 biasing paths takes the colour of the shortest one.
 }
 \details{
+Arrows with no sign are marked "+/-". The "+" of the arrows to \code{Rd} and \code{Re} is
+not drawn, as reporting a drug always means that a drug is reported.
+
 Variables that are conditioned on are rectangles. They are gold and say "only
 with" after \code{\link[=restrict_to]{restrict_to()}}, grey and "only without" after \code{\link[=exclude]{exclude()}}, half
 gold and "by stratum" after \code{\link[=stratify_by]{stratify_by()}}, and pale gold and "adjusted" after

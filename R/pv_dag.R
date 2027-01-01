@@ -6,7 +6,8 @@
 #' `plot()` to draw it.
 #'
 #' `Rd` and `Re` stand for a report having at least one drug and at least one
-#' event. They are drawn as rectangles because the data only contain such reports.
+#' event. They are drawn as rectangles, "Any drug reported" and "Any event reported",
+#' because the data only contain such reports.
 #'
 #' @param drug,event Character. The names of the drug and of the event.
 #' @param scenario Character. What to show between drug and event: "inquiry"
@@ -142,6 +143,9 @@ has_cycle <- function(edges) {
 #' causing bias, or causing bias in an unclear direction. An arrow on several
 #' biasing paths takes the colour of the shortest one.
 #'
+#' Arrows with no sign are marked "+/-". The "+" of the arrows to `Rd` and `Re` is
+#' not drawn, as reporting a drug always means that a drug is reported.
+#'
 #' Variables that are conditioned on are rectangles. They are gold and say "only
 #' with" after [restrict_to()], grey and "only without" after [exclude()], half
 #' gold and "by stratum" after [stratify_by()], and pale gold and "adjusted" after
@@ -207,21 +211,26 @@ as_dot <- function(dag, show, rankdir) {
     ))
   }
   edges <- edges[edges$from %in% nodes$name & edges$to %in% nodes$name, ]
+  unsigned <- edges$sign == "" & !(edges$from == dag$drug & edges$to == dag$event)
+  obvious <- edges$sign == "+" & edges$to %in% c("Rd", "Re")
+  edges$sign <- ifelse(unsigned, "+/-", ifelse(obvious, "", edges$sign))
 
   colors <- c(construct = "brown", measurement = "orange", reporting = "pink")
   node_lines <- paste0(
     quoted(nodes$name), " [shape = ", ifelse(nodes$conditioned, "box", "ellipse"),
     ", color = ", ifelse(nodes$surrogate_of == "", colors[nodes$role], "peru"),
-    method_style(nodes), "]"
+    method_style(nodes),
+    ifelse(nodes$name == "Rd", ", label = 'Any drug\\nreported'", ""),
+    ifelse(nodes$name == "Re", ", label = 'Any event\\nreported'", ""), "]"
   )
   edge_lines <- paste0(
-    quoted(edges$from), " -> ", quoted(edges$to), " [label = ", quoted(edges$sign),
+    quoted(edges$from), " -> ", quoted(edges$to), " [headlabel = ", quoted(edges$sign),
     ", color = ", edges$color, ", style = ", edges$style, "]"
   )
   boxes <- setdiff(unique(nodes$group), "")
   box_lines <- vapply(seq_along(boxes), function(i) {
     paste0(
-      "subgraph cluster_", i, " { style = bold; labeljust = l; color = ",
+      "subgraph cluster_", i, " { style = bold; labeljust = r; color = ",
       if (i == 1) "lemonchiffon1" else "lightgrey", "; label = ", quoted(boxes[i]), ";\n",
       paste(node_lines[nodes$group == boxes[i]], collapse = "\n"), " }"
     )
@@ -231,6 +240,7 @@ as_dot <- function(dag, show, rankdir) {
     "digraph DAG {",
     paste0("graph [layout = dot, newrank = true, rankdir = ", rankdir, "]"),
     "node [style = filled, fillcolor = white, penwidth = 3]",
+    "edge [labeldistance = 2.2]",
     box_lines,
     node_lines[nodes$group == ""],
     edge_lines,

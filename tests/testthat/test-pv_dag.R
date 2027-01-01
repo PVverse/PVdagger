@@ -51,3 +51,24 @@ test_that("special characters in names are kept", {
   diagram <- plot(pv_dag("Drug A", "Crohn's"))$x$diagram
   expect_match(diagram, "\"Drug A\" -> \"Crohn&#39;s\"", fixed = TRUE)
 })
+
+test_that("unsigned arrows are +/-, and only the + to Rd and Re is not drawn", {
+  drawn <- function(dag, arrow) {
+    lines <- strsplit(plot(dag)$x$diagram, "\n")[[1]]
+    sub(".*headlabel = \"([^\"]*)\".*", "\\1", lines[startsWith(lines, arrow)])
+  }
+  dag <- pv_dag("D", "E") |>
+    add_confounder("Age", drug = "+") |>
+    add_variable(c("A", "B")) |>
+    add_arrow("A", "Rd", sign = "-") |>
+    add_arrow("B", "Rd")
+  expect_equal(drawn(dag, "\"Age\" -> \"D\""), "+")
+  expect_equal(drawn(dag, "\"Age\" -> \"E\""), "+/-")
+  expect_equal(drawn(dag, "\"D*\" -> \"Rd\""), "")
+  expect_equal(drawn(dag, "\"E*\" -> \"Re\""), "")
+  expect_equal(drawn(dag, "\"A\" -> \"Rd\""), "-")
+  expect_equal(drawn(dag, "\"B\" -> \"Rd\""), "+/-")
+  expect_equal(drawn(dag, "\"D\" -> \"E\""), "?")
+  expect_equal(drawn(pv_dag("D", "E", scenario = "causal"), "\"D\" -> \"E\""), "")
+  expect_equal(dag$edges$sign[dag$edges$from == "D*"], "+")
+})

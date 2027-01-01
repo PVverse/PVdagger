@@ -14,10 +14,10 @@
 #' by a collider or adjusted for it. The DAG says nothing about the
 #' size of a bias, or about which one prevails when they oppose each other.
 #'
-#' `Rd` and `Re` mean that a report has at least one drug and at least one event,
-#' so the drugs, and the events, reported compete with each other. By default,
-#' this is the only bias they cause. In strict d-separation they would also open
-#' every collider that affects reporting.
+#' `Rd` ("Any drug reported") and `Re` ("Any event reported") mean that a report has
+#' at least one drug and at least one event, so the drugs, and the events, reported
+#' compete with each other. By default, this is the only bias they cause. In strict
+#' d-separation they would also open every collider that affects reporting.
 #'
 #' Reports are often incomplete or wrong, so conditioning on a record, such as
 #' "Migraine*", never removes the paths through the variable it measures. They stay
@@ -120,6 +120,8 @@ is_causal <- function(dag, path) {
 path_text <- function(dag, path) {
   nodes <- path_nodes(dag, path)
   arrows <- ifelse(dag$edges$to[path] == nodes[-1], " -> ", " <- ")
+  nodes[nodes == "Rd"] <- "Any drug reported"
+  nodes[nodes == "Re"] <- "Any event reported"
   paste0(nodes[1], paste0(arrows, nodes[-1], collapse = ""))
 }
 

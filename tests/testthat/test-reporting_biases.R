@@ -48,7 +48,7 @@ test_that("reporting factors affect the measured drug and event", {
   expect_setequal(arrows(dag, "Year"), c("Year + D*", "Year - E*"))
   expect_equal(bias_paths(dag)$bias, "negative")
   expect_equal(nrow(bias_paths(condition_on(dag, "Year"))), 0)
-  expect_match(plot(dag)$x$diagram, "\"Year\" -> \"D*\" [label = \"+\", color = blue, style = dashed]", fixed = TRUE)
+  expect_match(plot(dag)$x$diagram, "\"Year\" -> \"D*\" [headlabel = \"+\", color = blue, style = dashed]", fixed = TRUE)
 })
 
 test_that("notoriety is a reporting factor that increases both", {
