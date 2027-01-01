@@ -53,7 +53,8 @@ bias:
 - Confounding by an indication or comorbidity: restrict to the reports
   that record it. Among the others, users of the drug may still have the
   indication while users of other drugs do not, so excluding, or pooling
-  the strata, can even amplify the bias.
+  the strata, can even amplify the bias. Restricting can amplify it too,
+  if the indication is sometimes recorded by mistake.
 
 - Confounding by a co-prescribed drug: restrict to the reports that
   record it, or exclude them if the drug is recorded in most of the
