@@ -8,12 +8,14 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-The PVdagger package provides tools for creating and visualizing Directed Acyclic Graphs (DAGs) with various biases and paths. This package is particularly useful for researchers and signal managers in pharmacovigilance who need to illustrate causal relationships and potential biases in their data. The package leverages the DiagrammeR library to generate high-quality DAGs.
+Build a causal graph of a drug, an adverse event and the way they are reported, one assumption at a time. The package draws the graph, lists the biases that follow from it and their direction, and shows what different analyses could do about them. It is meant for researchers and signal managers who interpret disproportionality analyses. The method is described in Fusaroli et al. (2025) \doi{10.1007/s40264-025-01628-4}.
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://pvverse.github.io/PVdagger/}
+  \item \url{https://github.com/PVverse/PVdagger}
+  \item Report bugs at \url{https://github.com/PVverse/PVdagger/issues}
 }
 
 }

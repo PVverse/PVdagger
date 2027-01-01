@@ -21,7 +21,7 @@
 #' @param scenario Character. The causal scenario type. Default is "inquiry", leaving the question mark on the relation between drug and event. It can also be causal and non-causal.
 #'
 #' @return A DAG created using the `DiagrammeR` package.
-#' @import DiagrammeR
+#' @importFrom DiagrammeR grViz
 #' @export
 #'
 #' @examples
