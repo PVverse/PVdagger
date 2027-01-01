@@ -26,7 +26,7 @@ add_arrow(dag, from, to, sign = "")
 process.}
 
 \item{conditioned}{Logical. Whether the variable is conditioned on. If so, it
-is drawn as a square.}
+is drawn as a rectangle.}
 
 \item{group}{Character. The title of a box to draw the variables in. By
 default they are not in a box.}

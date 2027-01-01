@@ -119,3 +119,24 @@ test_that("restricting to a composite of different variables causes collider bia
   expect_length(biases(dag), 0)
   expect_equal(biases(restrict_to(dag, "Either")), "negative")
 })
+
+test_that("the drawing tells how a record is conditioned on", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder("A", drug = "+", event = "+") |>
+    add_measurement("A")
+  node <- function(dag) grep("^\"A\\*\" \\[", strsplit(plot(dag)$x$diagram, "\n")[[1]], value = TRUE)
+  expect_equal(node(dag), "\"A*\" [shape = ellipse, color = orange]")
+  expect_equal(node(condition_on(dag, "A*")), "\"A*\" [shape = box, color = orange]")
+  expect_equal(
+    node(restrict_to(dag, "A*")),
+    "\"A*\" [shape = box, color = orange, label = \"A*\\nonly with\", fillcolor = gold]"
+  )
+  expect_equal(
+    node(exclude(dag, "A*")),
+    "\"A*\" [shape = box, color = orange, label = \"A*\\nonly without\", fillcolor = lightgrey]"
+  )
+  expect_equal(
+    node(stratify_by(dag, "A*")),
+    "\"A*\" [shape = box, color = orange, label = \"A*\\nby stratum\", style = striped, fillcolor = \"gold:white\"]"
+  )
+})

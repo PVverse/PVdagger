@@ -24,7 +24,7 @@ define the causal inquiry, and both are always measured (\code{*}) and reported
 }
 \details{
 \code{Rd} and \code{Re} stand for a report having at least one drug and at least one
-event. They are drawn as squares because the data only contain such reports.
+event. They are drawn as rectangles because the data only contain such reports.
 }
 \examples{
 pv_dag("Drug A", "Bleeding")

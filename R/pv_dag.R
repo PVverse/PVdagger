@@ -6,7 +6,7 @@
 #' `plot()` to draw it.
 #'
 #' `Rd` and `Re` stand for a report having at least one drug and at least one
-#' event. They are drawn as squares because the data only contain such reports.
+#' event. They are drawn as rectangles because the data only contain such reports.
 #'
 #' @param drug,event Character. The names of the drug and of the event.
 #' @param scenario Character. What to show between drug and event: "inquiry"
@@ -63,7 +63,7 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
 #'   "measurement" for how it is recorded, or "reporting" for the reporting
 #'   process.
 #' @param conditioned Logical. Whether the variable is conditioned on. If so, it
-#'   is drawn as a square.
+#'   is drawn as a rectangle.
 #' @param group Character. The title of a box to draw the variables in. By
 #'   default they are not in a box.
 #' @param selected_when Character. For a collider that is conditioned on, whether
@@ -142,6 +142,10 @@ has_cycle <- function(edges) {
 #' causing bias, or causing bias in an unclear direction. An arrow on several
 #' biasing paths takes the colour of the shortest one.
 #'
+#' Variables that are conditioned on are rectangles. They are gold and say "only
+#' with" after [restrict_to()], grey and "only without" after [exclude()], and half
+#' gold and "by stratum" after [stratify_by()].
+#'
 #' @param x A DAG created with [pv_dag()].
 #' @param show Character. How much to draw: "causal" for the constructs only,
 #'   "measurement" to add how they are measured, or "reporting" (the default)
@@ -163,6 +167,18 @@ plot.pv_dag <- function(x, show = c("reporting", "measurement", "causal"), rankd
 print.pv_dag <- function(x, ...) {
   print(plot(x))
   invisible(x)
+}
+
+# How restrict_to(), exclude() and stratify_by() change the look of the nodes
+method_style <- function(nodes) {
+  text <- c(restrict = "only with", exclude = "only without", stratify = "by stratum")
+  fill <- c(
+    restrict = "fillcolor = gold", exclude = "fillcolor = lightgrey",
+    stratify = "style = striped, fillcolor = 'gold:white'"
+  )
+  ifelse(nodes$method == "", "", paste0(
+    ", label = '", escape_quotes(nodes$name), "\\n", text[nodes$method], "', ", fill[nodes$method]
+  ))
 }
 
 # Translate a DAG into Graphviz code
@@ -189,8 +205,9 @@ as_dot <- function(dag, show, rankdir) {
 
   colors <- c(construct = "brown", measurement = "orange", reporting = "pink")
   node_lines <- paste0(
-    quoted(nodes$name), " [shape = ", ifelse(nodes$conditioned, "square", "ellipse"),
-    ", color = ", ifelse(nodes$surrogate_of == "", colors[nodes$role], "peru"), "]"
+    quoted(nodes$name), " [shape = ", ifelse(nodes$conditioned, "box", "ellipse"),
+    ", color = ", ifelse(nodes$surrogate_of == "", colors[nodes$role], "peru"),
+    method_style(nodes), "]"
   )
   edge_lines <- paste0(
     quoted(edges$from), " -> ", quoted(edges$to), " [label = ", quoted(edges$sign),
