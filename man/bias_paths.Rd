@@ -15,8 +15,9 @@ including those only open in strict d-separation.}
 }
 \value{
 A data frame with one row per path, from the shortest, and its \code{bias}:
-"positive", "negative" or "unclear". If the analysis conditions on a record
-that does not remove the bias, the \code{note} says why (see \code{\link[=restrict_to]{restrict_to()}}).
+"positive", "negative" or "unclear". If the analysis conditions on the
+record of a variable on the path, the \code{note} says when this would close it, or
+why it does not (see \code{\link[=restrict_to]{restrict_to()}}).
 }
 \description{
 Finds the paths that create an association between the measured drug and the
@@ -38,6 +39,12 @@ size of a bias, or about which one prevails when they oppose each other.
 so the drugs, and the events, reported compete with each other. By default,
 this is the only bias they cause. In strict d-separation they would also open
 every collider that affects reporting.
+
+Reports are often incomplete or wrong, so conditioning on a record, such as
+"Migraine*", never removes the paths through the variable it measures. They stay
+in the list, with a \code{note} on what would be needed to close them. A path that is
+not listed is closed if the DAG is right, which does not mean that the reports
+are free from bias.
 }
 \examples{
 dag <- pv_dag("Drug A", "Bleeding") |>

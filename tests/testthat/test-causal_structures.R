@@ -52,3 +52,12 @@ test_that("variables in the DAG can be conditioned on", {
   expect_match(plot(dag)$x$diagram, "\"Age\" [shape = square", fixed = TRUE)
   expect_error(condition_on(dag, "Agee"), "Not in the DAG: Agee")
 })
+
+test_that("a surrogate is caused by the variable it stands for, and is recorded", {
+  dag <- pv_dag("D", "E") |>
+    add_confounder("Bipolar disorder", drug = "+", event = "+") |>
+    add_surrogate("Lithium", of = "Bipolar disorder")
+  expect_setequal(arrows(dag, "Lithium"), c("Bipolar disorder + Lithium", "Lithium + Lithium*"))
+  expect_match(plot(dag)$x$diagram, "\"Lithium\" [shape = ellipse, color = peru]", fixed = TRUE)
+  expect_error(add_surrogate(dag, "Valproate", of = "Bipolar"), "Not in the DAG: Bipolar")
+})

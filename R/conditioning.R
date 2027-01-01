@@ -31,9 +31,11 @@ condition_on <- function(dag, name) {
 #' * `stratify_by()` analyses the reports with and without it separately, or
 #'   adjusts for it, for example in a regression with an interaction.
 #'
-#' If something is recorded, it is assumed to be true. If it is not, it may still
-#' be true, unless its absence is "informative" (see [add_measurement()]). The
-#' best method therefore depends on the bias:
+#' None of them is certain to remove a bias. What is recorded is usually true, but
+#' can be wrong or lack details, such as severity. What is not recorded may still be
+#' true, unless its absence is "informative" (see [add_measurement()]). [bias_paths()]
+#' therefore keeps listing the paths through the variable that is measured, with a
+#' note. The method most likely to reduce a bias depends on the bias:
 #' * Confounding by an indication, comorbidity or co-prescribed drug: restrict to
 #'   the reports that record it. Among the others, users of the drug may still
 #'   have the indication while users of other drugs do not, so excluding, or
@@ -41,8 +43,9 @@ condition_on <- function(dag, name) {
 #' * Confounding by a variable recorded reliably, such as sex: stratify, which
 #'   keeps all the reports.
 #' * Competition and background dilution: exclude the competitor. These biases
-#'   come from what is recorded, so its absence is not a problem. If the competitor
-#'   is also a confounder, for example a co-prescribed drug, restrict instead.
+#'   come from what is recorded, so its absence is not a problem. Other competitors
+#'   remain. If the competitor is also a confounder, for example a co-prescribed
+#'   drug, restrict instead.
 #' * Colliders and mediators: do not condition on them.
 #'
 #' Restricting leaves fewer reports, and the results may not apply to the others.
@@ -63,7 +66,7 @@ condition_on <- function(dag, name) {
 #'   add_drug_competition("Drug B")
 #' bias_paths(dag)
 #'
-#' # Excluding only works for the competing drug
+#' # Excluding only closes the path of the competing drug
 #' bias_paths(exclude(dag, c("Migraine*", "Drug B*")))
 #'
 #' dag |>
@@ -99,14 +102,4 @@ set_conditioned <- function(dag, name, method) {
   dag$nodes$conditioned[chosen] <- TRUE
   dag$nodes$method[chosen] <- method
   dag
-}
-
-# The variables that are known after conditioning. A measurement also tells the
-# variable it measures if it is recorded, or if its absence is informative
-known_names <- function(dag) {
-  nodes <- dag$nodes[dag$nodes$conditioned, ]
-  tells <- nodes$role == "measurement" &
-    (nodes$method == "restrict" | (nodes$method != "" & nodes$absence == "informative"))
-  measured <- sub("\\*$", "", nodes$name[tells])
-  union(nodes$name, intersect(measured, dag$nodes$name))
 }
