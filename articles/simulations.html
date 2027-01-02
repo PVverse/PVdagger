@@ -86,9 +86,11 @@ run the code again to see what depends on them.</p>
 <h2 id="the-tools">The tools<a class="anchor" aria-label="anchor" href="#the-tools"></a>
 </h2>
 <p><code>yes()</code> decides at random who has something, given the
-chance of each person. <code>ror()</code> gives the reporting odds ratio
-and its 95% confidence interval. It is 1 if the event is reported as
-often with the drug as with the others.</p>
+chance of each person. <code>ror()</code> counts the reports and gives
+the reporting odds ratio with its 95% confidence interval, calculated
+with the <a href="https://cran.r-project.org/package=pvda" class="external-link">pvda</a>
+package. It is 1 if the event is reported as often with the drug as with
+the others.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1e6</span> <span class="co"># reports</span></span>
@@ -97,11 +99,10 @@ often with the drug as with the others.</p>
 <span></span>
 <span><span class="va">ror</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">keep</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">drug</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, <span class="va">event</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="va">estimate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">margin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">pvda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pvda/man/ror.html" class="external-link">ror</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span>, b <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">]</span>, c <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, d <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>    cases <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span>, ROR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">estimate</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f to %.2f"</span>, <span class="va">estimate</span> <span class="op">/</span> <span class="va">margin</span>, <span class="va">estimate</span> <span class="op">*</span> <span class="va">margin</span><span class="op">)</span></span>
+<span>    cases <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span>, ROR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">ror</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    CI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f to %.2f"</span>, <span class="va">result</span><span class="op">$</span><span class="va">ror2.5</span>, <span class="va">result</span><span class="op">$</span><span class="va">ror97.5</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </div>
@@ -472,9 +473,16 @@ ratios with other chances:</p>
   </tr>
 </tbody>
 </table>
-<p>Either cause is enough in all three, and restricting always gives a
-negative bias. Excluding can give a positive bias, none, or a negative
-one. In the last case the two analyses agree, and both are wrong.</p>
+<p>The drug has no effect, so the right answer is always 1. Restricting
+to the serious reports gives a negative bias in all three cases.
+Excluding them gives a positive bias in the first, none in the second,
+and a negative one in the third. The DAG cannot tell which, because it
+does not say how likely a report is to be serious with both the drug and
+the event.</p>
+<p>In the third case, the drug looks protective among the serious
+reports and also among the others, although it has no effect. The same
+result in both groups is not a confirmation: splitting the reports by
+seriousness created both.</p>
 </div>
 <div class="section level3">
 <h3 id="when-both-are-needed">When both are needed<a class="anchor" aria-label="anchor" href="#when-both-are-needed"></a>
@@ -580,19 +588,141 @@ nobody expects can be in the first one, and there the bias hides the
 signal.</p>
 </div>
 <div class="section level3">
+<h3 id="reports-without-a-suspicion">Reports without a suspicion<a class="anchor" aria-label="anchor" href="#reports-without-a-suspicion"></a>
+</h3>
+<p>Some reports are made without any suspicion. In trials, active
+surveillance and patient support programmes, events can be recorded
+whether or not someone thinks of a reaction, and these reports can enter
+the database in large numbers.</p>
+<p>Suppose that many people in a programme take the drug. Outside it,
+the event is rarely suspected to be a reaction, for example because the
+disease can explain it, and is reported less than other events. In the
+programme, everything is reported. The source of a report then affects
+both the drug and the event that we find in it:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Drug"</span>, <span class="st">"Event"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_reporting_factor.html">add_reporting_factor</a></span><span class="op">(</span><span class="st">"Programme"</span>, drug <span class="op">=</span> <span class="st">"+"</span>, event <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/add_measurement.html">add_measurement</a></span><span class="op">(</span><span class="st">"Programme"</span>, absence <span class="op">=</span> <span class="st">"informative"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span></code></pre></div>
+<div class="grViz html-widget html-fill-item" id="htmlwidget-febe03efa1a2d8d52a86" style="width:100%;height:220.8px;"></div>
+<script type="application/json" data-for="htmlwidget-febe03efa1a2d8d52a86">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug\" [shape = ellipse, color = brown]\n\"Event\" [shape = ellipse, color = brown]\n\"Drug*\" [shape = ellipse, color = orange]\n\"Event*\" [shape = ellipse, color = orange] }\n\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]\n\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]\n\"Programme\" [shape = ellipse, color = pink]\n\"Programme*\" [shape = ellipse, color = orange]\n\"Drug\" -> \"Drug*\" [headlabel = \"+\", color = black, style = solid]\n\"Event\" -> \"Event*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug*\" -> \"Rd\" [headlabel = \"\", color = black, style = dashed]\n\"Event*\" -> \"Re\" [headlabel = \"\", color = black, style = dashed]\n\"Drug\" -> \"Event\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Programme\" -> \"Drug*\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Programme\" -> \"Event*\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Programme\" -> \"Programme*\" [headlabel = \"+\", color = black, style = dashed]\n{ rank = same; \"Drug*\"; \"Event*\"; \"Programme*\" }\n{ rank = same; \"Rd\"; \"Re\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span></code></pre></div>
+<table class="table table">
+<thead><tr>
+<th scope="col" style="text-align:left;"> path </th>
+   <th scope="col" style="text-align:left;"> bias </th>
+   <th scope="col" style="text-align:left;"> note </th>
+  </tr></thead>
+<tbody><tr>
+<td style="text-align:left;"> Drug* &lt;- Programme -&gt; Event* </td>
+   <td style="text-align:left;"> positive </td>
+   <td style="text-align:left;">  </td>
+  </tr></tbody>
+</table>
+<p>The drug still has no effect. Here everyone had some event, and
+<code>event</code> is the one that we study:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">programme</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span></span>
+<span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">programme</span>, <span class="fl">0.8</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span> <span class="co"># does not depend on the drug, or on the programme</span></span>
+<span><span class="va">reported</span> <span class="op">&lt;-</span> <span class="va">programme</span> <span class="op">|</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">event</span>, <span class="fl">0.05</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span> <span class="co"># outside, only if suspected</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="st">"All reports"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">reported</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Only the programme"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">reported</span> <span class="op">&amp;</span> <span class="va">programme</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Without the programme"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">reported</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">programme</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<table class="table table">
+<thead><tr>
+<th style="text-align:left;">   </th>
+   <th scope="col" style="text-align:right;"> cases </th>
+   <th scope="col" style="text-align:right;"> ROR </th>
+   <th scope="col" style="text-align:left;"> CI </th>
+  </tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;"> All reports </td>
+   <td style="text-align:right;"> 2156 </td>
+   <td style="text-align:right;"> 2.91 </td>
+   <td style="text-align:left;"> 2.75 to 3.08 </td>
+  </tr>
+<tr>
+<td style="text-align:left;"> Only the programme </td>
+   <td style="text-align:right;"> 2048 </td>
+   <td style="text-align:right;"> 0.98 </td>
+   <td style="text-align:left;"> 0.89 to 1.08 </td>
+  </tr>
+<tr>
+<td style="text-align:left;"> Without the programme </td>
+   <td style="text-align:right;"> 108 </td>
+   <td style="text-align:right;"> 0.88 </td>
+   <td style="text-align:left;"> 0.72 to 1.06 </td>
+  </tr>
+</tbody>
+</table>
+<p>Neither source is biased on its own. The bias comes from mixing them:
+the drug is mostly in the reports where this event is not filtered by
+suspicion. If the event were suspected <em>more</em> than the others
+outside the programme, the bias would be negative.</p>
+<p>So it is important to condition on the source of the report, by
+analysing each one separately or by adjusting for it. This works if the
+source is recorded correctly. It does not remove a suspicion of this
+drug with this event, which can still bias the reports outside the
+programme.</p>
+</div>
+<div class="section level3">
 <h3 id="when-there-is-no-bias">When there is no bias<a class="anchor" aria-label="anchor" href="#when-there-is-no-bias"></a>
 </h3>
-<p>What matters is how the two causes combine. Here are the chances of
-being selected in the first two cases above, and in a third where the
-drug doubles the chance and the event triples it, whether or not the
-other is there:</p>
+<p>Selecting on something that the drug and the event both affect does
+not always cause bias. Suppose that the drug doubles the chance of being
+selected, and the event triples it, <em>whether or not the other is
+there</em>. With both, the chance is then 2 x 3 = 6 times higher.</p>
+<p>Take 1,000 people with each combination. The drug has no effect, so
+the event is as common with the drug as without it:</p>
+<table class="table table">
+<thead><tr>
+<th style="text-align:left;">   </th>
+   <th scope="col" style="text-align:right;"> Neither </th>
+   <th scope="col" style="text-align:right;"> Drug only </th>
+   <th scope="col" style="text-align:right;"> Event only </th>
+   <th scope="col" style="text-align:right;"> Both </th>
+   <th scope="col" style="text-align:left;"> Event with the drug </th>
+   <th scope="col" style="text-align:left;"> Event without the drug </th>
+  </tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;"> Everyone </td>
+   <td style="text-align:right;"> 1000 </td>
+   <td style="text-align:right;"> 1000 </td>
+   <td style="text-align:right;"> 1000 </td>
+   <td style="text-align:right;"> 1000 </td>
+   <td style="text-align:left;"> 50% </td>
+   <td style="text-align:left;"> 50% </td>
+  </tr>
+<tr>
+<td style="text-align:left;"> Those selected </td>
+   <td style="text-align:right;"> 50 </td>
+   <td style="text-align:right;"> 100 </td>
+   <td style="text-align:right;"> 150 </td>
+   <td style="text-align:right;"> 300 </td>
+   <td style="text-align:left;"> 75% </td>
+   <td style="text-align:left;"> 75% </td>
+  </tr>
+</tbody>
+</table>
+<p>Among those selected, the event is more common than it was, but
+<em>equally</em> so with and without the drug. The comparison does not
+change, and the odds ratio is still 1.</p>
+<p>There is a bias when the chance with both is not what we get by
+multiplying. In the examples above:</p>
 <table class="table table">
 <thead><tr>
 <th style="text-align:left;">   </th>
    <th scope="col" style="text-align:right;"> Neither </th>
    <th scope="col" style="text-align:right;"> Drug </th>
    <th scope="col" style="text-align:right;"> Event </th>
-   <th scope="col" style="text-align:right;"> Both </th>
+   <th scope="col" style="text-align:right;"> Both, if they multiplied </th>
+   <th scope="col" style="text-align:right;"> Both, in the example </th>
    <th scope="col" style="text-align:right;"> Exact odds ratio </th>
   </tr></thead>
 <tbody>
@@ -601,6 +731,7 @@ other is there:</p>
    <td style="text-align:right;"> 0.30 </td>
    <td style="text-align:right;"> 0.90 </td>
    <td style="text-align:right;"> 0.90 </td>
+   <td style="text-align:right;"> 2.70 </td>
    <td style="text-align:right;"> 0.9 </td>
    <td style="text-align:right;"> 0.33 </td>
   </tr>
@@ -609,19 +740,35 @@ other is there:</p>
    <td style="text-align:right;"> 0.02 </td>
    <td style="text-align:right;"> 0.02 </td>
    <td style="text-align:right;"> 0.02 </td>
+   <td style="text-align:right;"> 0.02 </td>
    <td style="text-align:right;"> 0.1 </td>
    <td style="text-align:right;"> 5.00 </td>
   </tr>
 <tr>
-<td style="text-align:left;"> Each acts on its own </td>
+<td style="text-align:left;"> Each multiplies the chance </td>
    <td style="text-align:right;"> 0.05 </td>
    <td style="text-align:right;"> 0.10 </td>
    <td style="text-align:right;"> 0.15 </td>
+   <td style="text-align:right;"> 0.30 </td>
    <td style="text-align:right;"> 0.3 </td>
    <td style="text-align:right;"> 1.00 </td>
   </tr>
 </tbody>
 </table>
+<ul>
+<li>
+<strong>Lower than by multiplying:</strong> too few of those
+selected have both, and the bias is negative. With “either”, one cause
+already makes selection likely, and the other adds little. Here
+multiplying would even give 2.7, which no chance can reach.</li>
+<li>
+<strong>Higher than by multiplying:</strong> too many have both, and
+the bias is positive.</li>
+</ul>
+<p>This is about those who are selected. Among those left out there is a
+bias even if the chances multiply: here the odds ratio is 0.87. And with
+real reports we rarely know these chances, so we cannot count on them to
+multiply.</p>
 <p><strong>To remember.</strong> Before restricting to some reports, ask
 whether the drug and the event both affect which ones they are. If so,
 do not restrict to them, and do not exclude them either. If the
@@ -636,14 +783,17 @@ when you interpret the result.</p>
 Halfway through the period, the media suggest that it does. From then
 on, some reports are made only because of this attention, and they
 mention both.</p>
-<p><strong>The DAG.</strong></p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<p><strong>The DAG.</strong> The attention acts on the drug and the
+event together, not on each separately. It can prompt reports that
+mention both, and it can raise the suspicion, so that people who really
+have both are more likely to be reported:</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Drug"</span>, <span class="st">"Event"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_reporting_factor.html">add_notoriety</a></span><span class="op">(</span><span class="st">"Media attention"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span></code></pre></div>
-<div class="grViz html-widget html-fill-item" id="htmlwidget-febe03efa1a2d8d52a86" style="width:100%;height:220.8px;"></div>
-<script type="application/json" data-for="htmlwidget-febe03efa1a2d8d52a86">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug\" [shape = ellipse, color = brown]\n\"Event\" [shape = ellipse, color = brown]\n\"Drug*\" [shape = ellipse, color = orange]\n\"Event*\" [shape = ellipse, color = orange] }\n\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]\n\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]\n\"Media attention\" [shape = ellipse, color = pink]\n\"Drug\" -> \"Drug*\" [headlabel = \"+\", color = black, style = solid]\n\"Event\" -> \"Event*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug*\" -> \"Rd\" [headlabel = \"\", color = black, style = dashed]\n\"Event*\" -> \"Re\" [headlabel = \"\", color = black, style = dashed]\n\"Drug\" -> \"Event\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Media attention\" -> \"Drug*\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Media attention\" -> \"Event*\" [headlabel = \"+\", color = crimson, style = dashed]\n{ rank = same; \"Drug*\"; \"Event*\" }\n{ rank = same; \"Rd\"; \"Re\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>What to expect.</strong> A positive bias:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="grViz html-widget html-fill-item" id="htmlwidget-1fb4450895fe099f74a1" style="width:100%;height:268.8px;"></div>
+<script type="application/json" data-for="htmlwidget-1fb4450895fe099f74a1">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug\" [shape = ellipse, color = brown]\n\"Event\" [shape = ellipse, color = brown]\n\"Drug*\" [shape = ellipse, color = orange]\n\"Event*\" [shape = ellipse, color = orange] }\n\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]\n\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]\n\"Media attention\" [shape = ellipse, color = pink]\n\"Suspicion\" [shape = box, color = pink]\n\"Prompted report\" [shape = ellipse, color = pink]\n\"Drug\" -> \"Drug*\" [headlabel = \"+\", color = black, style = solid]\n\"Event\" -> \"Event*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug*\" -> \"Rd\" [headlabel = \"\", color = black, style = dashed]\n\"Event*\" -> \"Re\" [headlabel = \"\", color = black, style = dashed]\n\"Drug\" -> \"Event\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Drug*\" -> \"Suspicion\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Event*\" -> \"Suspicion\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Prompted report\" -> \"Drug*\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Prompted report\" -> \"Event*\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Media attention\" -> \"Suspicion\" [headlabel = \"+\", color = crimson, style = dashed]\n\"Media attention\" -> \"Prompted report\" [headlabel = \"+\", color = crimson, style = dashed]\n{ rank = same; \"Drug*\"; \"Event*\" }\n{ rank = same; \"Rd\"; \"Re\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>What to expect.</strong> A positive bias:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span></code></pre></div>
 <table class="table table">
 <thead><tr>
@@ -651,23 +801,52 @@ mention both.</p>
    <th scope="col" style="text-align:left;"> bias </th>
    <th scope="col" style="text-align:left;"> note </th>
   </tr></thead>
-<tbody><tr>
-<td style="text-align:left;"> Drug* &lt;- Media attention -&gt; Event* </td>
+<tbody>
+<tr>
+<td style="text-align:left;"> Drug* -&gt; Suspicion &lt;- Event* </td>
    <td style="text-align:left;"> positive </td>
    <td style="text-align:left;">  </td>
-  </tr></tbody>
+  </tr>
+<tr>
+<td style="text-align:left;"> Drug* &lt;- Prompted report -&gt; Event* </td>
+   <td style="text-align:left;"> positive </td>
+   <td style="text-align:left;">  </td>
+  </tr>
+</tbody>
 </table>
-<p>It would disappear if we could exclude the reports prompted by the
+<p>It would be smaller if we could exclude the reports prompted by the
 attention, but usually nothing in a report says so. What we have is the
-date.</p>
+date. With only the reports from before the attention, the note says
+what is needed:</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="fu"><a href="../reference/restrict_to.html">exclude</a></span><span class="op">(</span><span class="va">dag</span>, <span class="st">"Media attention"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table table">
+<thead><tr>
+<th scope="col" style="text-align:left;"> path </th>
+   <th scope="col" style="text-align:left;"> bias </th>
+   <th scope="col" style="text-align:left;"> note </th>
+  </tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;"> Drug* -&gt; Suspicion &lt;- Event* </td>
+   <td style="text-align:left;"> positive </td>
+   <td style="text-align:left;"> closed only if Media attention is the only reason for Suspicion </td>
+  </tr>
+<tr>
+<td style="text-align:left;"> Drug* &lt;- Prompted report -&gt; Event* </td>
+   <td style="text-align:left;"> positive </td>
+   <td style="text-align:left;"> closed only if Media attention is the only reason for Prompted report </td>
+  </tr>
+</tbody>
+</table>
 <p><strong>The reports.</strong></p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">after</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">prompted</span> <span class="op">&lt;-</span> <span class="va">after</span> <span class="op">&amp;</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.002</span><span class="op">)</span> <span class="co"># a few extra reports</span></span>
 <span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span> <span class="op">|</span> <span class="va">prompted</span></span>
 <span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.01</span><span class="op">)</span> <span class="op">|</span> <span class="va">prompted</span> <span class="co"># does not depend on the drug</span></span></code></pre></div>
 <p><strong>The analyses.</strong> The right answer is 1:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="st">"All reports"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Before the attention"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="op">!</span><span class="va">after</span><span class="op">)</span>,</span>
@@ -683,33 +862,75 @@ date.</p>
 <tbody>
 <tr>
 <td style="text-align:left;"> All reports </td>
-   <td style="text-align:right;"> 1464 </td>
-   <td style="text-align:right;"> 2.95 </td>
-   <td style="text-align:left;"> 2.79 to 3.12 </td>
+   <td style="text-align:right;"> 1502 </td>
+   <td style="text-align:right;"> 2.97 </td>
+   <td style="text-align:left;"> 2.81 to 3.14 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Before the attention </td>
    <td style="text-align:right;"> 233 </td>
    <td style="text-align:right;"> 0.93 </td>
-   <td style="text-align:left;"> 0.82 to 1.07 </td>
+   <td style="text-align:left;"> 0.82 to 1.06 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> After the attention </td>
-   <td style="text-align:right;"> 1231 </td>
-   <td style="text-align:right;"> 4.99 </td>
-   <td style="text-align:left;"> 4.68 to 5.32 </td>
+   <td style="text-align:right;"> 1269 </td>
+   <td style="text-align:right;"> 4.96 </td>
+   <td style="text-align:left;"> 4.66 to 5.28 </td>
   </tr>
 </tbody>
 </table>
 <p>Two more reports in a thousand are enough to create a strong signal.
 The earlier reports are free from this bias, but there are fewer cases
-among them, and for a new drug there may be none.</p>
+among them, and for a new drug there may be none. Looking at the two
+periods separately is not enough, as the later one is still biased.</p>
+<p>Here the attention prompted new reports. The result is similar if all
+the reports are true, and the attention only makes people with both more
+likely to be reported:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span></span>
+<span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span> <span class="co"># does not depend on the drug</span></span>
+<span><span class="va">reported</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">drug</span> <span class="op">&amp;</span> <span class="va">event</span> <span class="op">&amp;</span> <span class="va">after</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  <span class="st">"All reports"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">reported</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Before the attention"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">reported</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">after</span><span class="op">)</span>,</span>
+<span>  <span class="st">"After the attention"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">reported</span> <span class="op">&amp;</span> <span class="va">after</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<table class="table table">
+<thead><tr>
+<th style="text-align:left;">   </th>
+   <th scope="col" style="text-align:right;"> cases </th>
+   <th scope="col" style="text-align:right;"> ROR </th>
+   <th scope="col" style="text-align:left;"> CI </th>
+  </tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;"> All reports </td>
+   <td style="text-align:right;"> 736 </td>
+   <td style="text-align:right;"> 2.93 </td>
+   <td style="text-align:left;"> 2.70 to 3.19 </td>
+  </tr>
+<tr>
+<td style="text-align:left;"> Before the attention </td>
+   <td style="text-align:right;"> 114 </td>
+   <td style="text-align:right;"> 0.89 </td>
+   <td style="text-align:left;"> 0.73 to 1.08 </td>
+  </tr>
+<tr>
+<td style="text-align:left;"> After the attention </td>
+   <td style="text-align:right;"> 622 </td>
+   <td style="text-align:right;"> 5.09 </td>
+   <td style="text-align:left;"> 4.61 to 5.61 </td>
+  </tr>
+</tbody>
+</table>
 <div class="section level3">
 <h3 id="attention-does-not-mean-that-the-signal-is-false">Attention does not mean that the signal is false<a class="anchor" aria-label="anchor" href="#attention-does-not-mean-that-the-signal-is-false"></a>
 </h3>
-<p>Now the drug doubles the chance of the event. Everything else is the
-same:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<p>Now the drug doubles the chance of the event. Everything else is as
+in the first example, with the prompted reports:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">drug</span>, <span class="fl">0.02</span>, <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span> <span class="op">|</span> <span class="va">prompted</span></span>
 <span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="va">drug</span> <span class="op">|</span> <span class="va">prompted</span></span>
@@ -729,21 +950,21 @@ same:</p>
 <tbody>
 <tr>
 <td style="text-align:left;"> All reports </td>
-   <td style="text-align:right;"> 1977 </td>
-   <td style="text-align:right;"> 3.95 </td>
-   <td style="text-align:left;"> 3.76 to 4.15 </td>
+   <td style="text-align:right;"> 2060 </td>
+   <td style="text-align:right;"> 4.18 </td>
+   <td style="text-align:left;"> 3.99 to 4.39 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Before the attention </td>
-   <td style="text-align:right;"> 505 </td>
-   <td style="text-align:right;"> 2.01 </td>
-   <td style="text-align:left;"> 1.83 to 2.20 </td>
+   <td style="text-align:right;"> 503 </td>
+   <td style="text-align:right;"> 2.09 </td>
+   <td style="text-align:left;"> 1.90 to 2.29 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> After the attention </td>
-   <td style="text-align:right;"> 1472 </td>
-   <td style="text-align:right;"> 5.92 </td>
-   <td style="text-align:left;"> 5.58 to 6.29 </td>
+   <td style="text-align:right;"> 1557 </td>
+   <td style="text-align:right;"> 6.19 </td>
+   <td style="text-align:left;"> 5.84 to 6.56 </td>
   </tr>
 </tbody>
 </table>
@@ -761,24 +982,24 @@ The DAG cannot show this, as the arrows would go around in a circle.</p>
 each period. If the first period shows a signal, with at least 3 cases
 and a confidence interval above 1, the attention brings 10 more cases in
 the second:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">drugs</span> <span class="op">&lt;-</span> <span class="fl">1e5</span></span>
 <span><span class="va">period</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>cases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="fl">500</span>, <span class="fl">0.01</span><span class="op">)</span>, reports <span class="op">=</span> <span class="fl">500</span>, other_cases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="fl">20000</span>, <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fl">20000</span> <span class="op">-</span> <span class="va">x</span><span class="op">$</span><span class="va">other_cases</span>, <span class="va">x</span><span class="op">$</span><span class="va">reports</span> <span class="op">-</span> <span class="va">x</span><span class="op">$</span><span class="va">cases</span>, <span class="va">x</span><span class="op">$</span><span class="va">other_cases</span>, <span class="va">x</span><span class="op">$</span><span class="va">cases</span><span class="op">)</span></span>
-<span><span class="va">rors</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="fu">cells</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">odds_ratio</span><span class="op">)</span></span>
+<span><span class="va">rors</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">pvda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pvda/man/ror.html" class="external-link">ror</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">cases</span>, b <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">reports</span> <span class="op">-</span> <span class="va">x</span><span class="op">$</span><span class="va">cases</span>, c <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">other_cases</span>, d <span class="op">=</span> <span class="fl">20000</span> <span class="op">-</span> <span class="va">x</span><span class="op">$</span><span class="va">other_cases</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">before</span> <span class="op">&lt;-</span> <span class="fu">period</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">lower</span> <span class="op">&lt;-</span> <span class="fu">rors</span><span class="op">(</span><span class="va">before</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu">cells</span><span class="op">(</span><span class="va">before</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">signal</span> <span class="op">&lt;-</span> <span class="va">before</span><span class="op">$</span><span class="va">cases</span> <span class="op">&gt;=</span> <span class="fl">3</span> <span class="op">&amp;</span> <span class="va">lower</span> <span class="op">&gt;</span> <span class="fl">1</span></span>
+<span><span class="va">signal</span> <span class="op">&lt;-</span> <span class="va">before</span><span class="op">$</span><span class="va">cases</span> <span class="op">&gt;=</span> <span class="fl">3</span> <span class="op">&amp;</span> <span class="fu">rors</span><span class="op">(</span><span class="va">before</span><span class="op">)</span><span class="op">$</span><span class="va">ror2.5</span> <span class="op">&gt;</span> <span class="fl">1</span></span>
 <span><span class="va">unprompted</span> <span class="op">&lt;-</span> <span class="fu">period</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">after</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">unprompted</span>, cases <span class="op">=</span> <span class="va">cases</span> <span class="op">+</span> <span class="fl">10</span>, reports <span class="op">=</span> <span class="va">reports</span> <span class="op">+</span> <span class="fl">10</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="st">"Median ROR"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Before the attention"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu">rors</span><span class="op">(</span><span class="va">before</span><span class="op">)</span><span class="op">[</span><span class="va">signal</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  <span class="st">"After the attention"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu">rors</span><span class="op">(</span><span class="va">after</span><span class="op">)</span><span class="op">[</span><span class="va">signal</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  <span class="st">"After, without the prompted reports"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu">rors</span><span class="op">(</span><span class="va">unprompted</span><span class="op">)</span><span class="op">[</span><span class="va">signal</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="st">"Before the attention"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu">rors</span><span class="op">(</span><span class="va">before</span><span class="op">)</span><span class="op">$</span><span class="va">ror</span><span class="op">[</span><span class="va">signal</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="st">"After the attention"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu">rors</span><span class="op">(</span><span class="va">after</span><span class="op">)</span><span class="op">$</span><span class="va">ror</span><span class="op">[</span><span class="va">signal</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="st">"After, without the prompted reports"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="fu">rors</span><span class="op">(</span><span class="va">unprompted</span><span class="op">)</span><span class="op">$</span><span class="va">ror</span><span class="op">[</span><span class="va">signal</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <table class="table table">
 <thead><tr>
@@ -792,15 +1013,15 @@ the second:</p>
   </tr>
 <tr>
 <td style="text-align:left;"> After the attention </td>
-   <td style="text-align:right;"> 2.97 </td>
+   <td style="text-align:right;"> 2.96 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> After, without the prompted reports </td>
-   <td style="text-align:right;"> 0.98 </td>
+   <td style="text-align:right;"> 0.97 </td>
   </tr>
 </tbody>
 </table>
-<p>These are the 3.3% of the drugs that got attention. The earlier
+<p>These are the 3.2% of the drugs that got attention. The earlier
 reports show a signal too, by chance, because that is how these drugs
 were chosen. Only new reports that the attention did not prompt give the
 right answer.</p>
@@ -821,14 +1042,14 @@ few reports to see it.</p>
 Another drug, the competitor, increases it twenty times and is in many
 reports.</p>
 <p><strong>The DAG.</strong></p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Drug"</span>, <span class="st">"Event"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_drug_competition.html">add_drug_competition</a></span><span class="op">(</span><span class="st">"Competitor"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span></code></pre></div>
-<div class="grViz html-widget html-fill-item" id="htmlwidget-1fb4450895fe099f74a1" style="width:100%;height:268.8px;"></div>
-<script type="application/json" data-for="htmlwidget-1fb4450895fe099f74a1">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug\" [shape = ellipse, color = brown]\n\"Event\" [shape = ellipse, color = brown]\n\"Drug*\" [shape = ellipse, color = orange]\n\"Event*\" [shape = ellipse, color = orange] }\nsubgraph cluster_2 { style = bold; labeljust = r; color = lightgrey; label = \"Drug Competition Bias\";\n\"Competitor\" [shape = ellipse, color = brown]\n\"Competitor*\" [shape = ellipse, color = orange] }\n\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]\n\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]\n\"Drug\" -> \"Drug*\" [headlabel = \"+\", color = black, style = solid]\n\"Event\" -> \"Event*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug*\" -> \"Rd\" [headlabel = \"\", color = black, style = dashed]\n\"Event*\" -> \"Re\" [headlabel = \"\", color = black, style = dashed]\n\"Drug\" -> \"Event\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Competitor\" -> \"Competitor*\" [headlabel = \"+\", color = blue, style = solid]\n\"Competitor\" -> \"Event\" [headlabel = \"+\", color = blue, style = solid]\n\"Competitor*\" -> \"Rd\" [headlabel = \"\", color = blue, style = dashed]\n{ rank = same; \"Drug*\"; \"Event*\"; \"Competitor*\" }\n{ rank = same; \"Rd\"; \"Re\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>What to expect.</strong> A negative bias, called masking,
+<div class="grViz html-widget html-fill-item" id="htmlwidget-10b3b7155e8045a1b2ad" style="width:100%;height:268.8px;"></div>
+<script type="application/json" data-for="htmlwidget-10b3b7155e8045a1b2ad">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug\" [shape = ellipse, color = brown]\n\"Event\" [shape = ellipse, color = brown]\n\"Drug*\" [shape = ellipse, color = orange]\n\"Event*\" [shape = ellipse, color = orange] }\nsubgraph cluster_2 { style = bold; labeljust = r; color = lightgrey; label = \"Drug Competition Bias\";\n\"Competitor\" [shape = ellipse, color = brown]\n\"Competitor*\" [shape = ellipse, color = orange] }\n\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]\n\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]\n\"Drug\" -> \"Drug*\" [headlabel = \"+\", color = black, style = solid]\n\"Event\" -> \"Event*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug*\" -> \"Rd\" [headlabel = \"\", color = black, style = dashed]\n\"Event*\" -> \"Re\" [headlabel = \"\", color = black, style = dashed]\n\"Drug\" -> \"Event\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Competitor\" -> \"Competitor*\" [headlabel = \"+\", color = blue, style = solid]\n\"Competitor\" -> \"Event\" [headlabel = \"+\", color = blue, style = solid]\n\"Competitor*\" -> \"Rd\" [headlabel = \"\", color = blue, style = dashed]\n{ rank = same; \"Drug*\"; \"Event*\"; \"Competitor*\" }\n{ rank = same; \"Rd\"; \"Re\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>What to expect.</strong> A negative bias, called masking,
 which could hide the signal:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span></code></pre></div>
 <table class="table table">
 <thead><tr>
@@ -846,14 +1067,14 @@ which could hide the signal:</p>
 <code>bias_paths(exclude(dag, "Competitor*"))</code> lists no bias.</p>
 <p><strong>The reports.</strong> To keep it simple, each report has only
 one drug:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">drugs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drug"</span>, <span class="st">"competitor"</span>, <span class="st">"other"</span><span class="op">)</span></span>
 <span><span class="va">reported</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">drugs</span>, <span class="va">n</span>, replace <span class="op">=</span> <span class="cn">TRUE</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.1</span>, <span class="fl">0.88</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="va">reported</span> <span class="op">==</span> <span class="st">"drug"</span></span>
 <span><span class="va">competitor</span> <span class="op">&lt;-</span> <span class="va">reported</span> <span class="op">==</span> <span class="st">"competitor"</span></span>
 <span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">competitor</span>, <span class="fl">0.2</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">drug</span>, <span class="fl">0.02</span>, <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>The analyses.</strong> The right answer is about 2:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="st">"All reports"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Exclude the competitor"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="op">!</span><span class="va">competitor</span><span class="op">)</span>,</span>
@@ -869,21 +1090,21 @@ one drug:</p>
 <tbody>
 <tr>
 <td style="text-align:left;"> All reports </td>
-   <td style="text-align:right;"> 405 </td>
-   <td style="text-align:right;"> 0.68 </td>
-   <td style="text-align:left;"> 0.62 to 0.75 </td>
+   <td style="text-align:right;"> 389 </td>
+   <td style="text-align:right;"> 0.66 </td>
+   <td style="text-align:left;"> 0.60 to 0.73 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Exclude the competitor </td>
-   <td style="text-align:right;"> 405 </td>
-   <td style="text-align:right;"> 2.04 </td>
-   <td style="text-align:left;"> 1.84 to 2.25 </td>
+   <td style="text-align:right;"> 389 </td>
+   <td style="text-align:right;"> 1.98 </td>
+   <td style="text-align:left;"> 1.79 to 2.20 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Exclude the competitor only with the event </td>
-   <td style="text-align:right;"> 405 </td>
-   <td style="text-align:right;"> 2.22 </td>
-   <td style="text-align:left;"> 2.01 to 2.46 </td>
+   <td style="text-align:right;"> 389 </td>
+   <td style="text-align:right;"> 2.17 </td>
+   <td style="text-align:left;"> 1.95 to 2.40 </td>
   </tr>
 </tbody>
 </table>
@@ -904,17 +1125,17 @@ now another drug for the <em>same</em> indication. The indication is
 always recorded, and never by mistake.</p>
 <p><strong>The DAG.</strong> We restrict to the indication, to remove
 the confounding:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Drug"</span>, <span class="st">"Event"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_confounder.html">add_confounder</a></span><span class="op">(</span><span class="st">"Indication"</span>, drug <span class="op">=</span> <span class="st">"+"</span>, event <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_measurement.html">add_measurement</a></span><span class="op">(</span><span class="st">"Indication"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_drug_competition.html">add_drug_competition</a></span><span class="op">(</span><span class="st">"Competitor"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_variable.html">add_arrow</a></span><span class="op">(</span><span class="st">"Indication"</span>, <span class="st">"Competitor"</span>, sign <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/restrict_to.html">restrict_to</a></span><span class="op">(</span><span class="va">dag</span>, <span class="st">"Indication*"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="grViz html-widget html-fill-item" id="htmlwidget-10b3b7155e8045a1b2ad" style="width:100%;height:307.2px;"></div>
-<script type="application/json" data-for="htmlwidget-10b3b7155e8045a1b2ad">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug\" [shape = ellipse, color = brown]\n\"Event\" [shape = ellipse, color = brown]\n\"Drug*\" [shape = ellipse, color = orange]\n\"Event*\" [shape = ellipse, color = orange] }\nsubgraph cluster_2 { style = bold; labeljust = r; color = lightgrey; label = \"Drug Competition Bias\";\n\"Competitor\" [shape = ellipse, color = brown]\n\"Competitor*\" [shape = ellipse, color = orange] }\n\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]\n\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]\n\"Indication\" [shape = ellipse, color = brown]\n\"Indication*\" [shape = box, color = orange, label = \"Indication*\\nonly with\", fillcolor = gold]\n\"Drug\" -> \"Drug*\" [headlabel = \"+\", color = black, style = solid]\n\"Event\" -> \"Event*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug*\" -> \"Rd\" [headlabel = \"\", color = black, style = dashed]\n\"Event*\" -> \"Re\" [headlabel = \"\", color = black, style = dashed]\n\"Drug\" -> \"Event\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Indication\" -> \"Drug\" [headlabel = \"+\", color = crimson, style = solid]\n\"Indication\" -> \"Event\" [headlabel = \"+\", color = crimson, style = solid]\n\"Indication\" -> \"Indication*\" [headlabel = \"+\", color = black, style = solid]\n\"Competitor\" -> \"Competitor*\" [headlabel = \"+\", color = blue, style = solid]\n\"Competitor\" -> \"Event\" [headlabel = \"+\", color = black, style = solid]\n\"Competitor*\" -> \"Rd\" [headlabel = \"\", color = blue, style = dashed]\n\"Indication\" -> \"Competitor\" [headlabel = \"+\", color = crimson, style = solid]\n{ rank = same; \"Drug*\"; \"Event*\"; \"Indication*\"; \"Competitor*\" }\n{ rank = same; \"Rd\"; \"Re\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>What to expect.</strong> The masking is still there. The list
+<div class="grViz html-widget html-fill-item" id="htmlwidget-4018eef1a407a0df6b52" style="width:100%;height:307.2px;"></div>
+<script type="application/json" data-for="htmlwidget-4018eef1a407a0df6b52">{"x":{"diagram":"digraph DAG {\ngraph [layout = dot, newrank = true, rankdir = LR]\nnode [style = filled, fillcolor = white, penwidth = 3]\nedge [labeldistance = 2.2]\nsubgraph cluster_1 { style = bold; labeljust = r; color = lemonchiffon1; label = \"Causal Inquiry\";\n\"Drug\" [shape = ellipse, color = brown]\n\"Event\" [shape = ellipse, color = brown]\n\"Drug*\" [shape = ellipse, color = orange]\n\"Event*\" [shape = ellipse, color = orange] }\nsubgraph cluster_2 { style = bold; labeljust = r; color = lightgrey; label = \"Drug Competition Bias\";\n\"Competitor\" [shape = ellipse, color = brown]\n\"Competitor*\" [shape = ellipse, color = orange] }\n\"Rd\" [shape = box, color = pink, label = \"Any drug\\nreported\"]\n\"Re\" [shape = box, color = pink, label = \"Any event\\nreported\"]\n\"Indication\" [shape = ellipse, color = brown]\n\"Indication*\" [shape = box, color = orange, label = \"Indication*\\nonly with\", fillcolor = gold]\n\"Drug\" -> \"Drug*\" [headlabel = \"+\", color = black, style = solid]\n\"Event\" -> \"Event*\" [headlabel = \"+\", color = black, style = solid]\n\"Drug*\" -> \"Rd\" [headlabel = \"\", color = black, style = dashed]\n\"Event*\" -> \"Re\" [headlabel = \"\", color = black, style = dashed]\n\"Drug\" -> \"Event\" [headlabel = \"?\", color = lightgrey, style = solid]\n\"Indication\" -> \"Drug\" [headlabel = \"+\", color = crimson, style = solid]\n\"Indication\" -> \"Event\" [headlabel = \"+\", color = crimson, style = solid]\n\"Indication\" -> \"Indication*\" [headlabel = \"+\", color = black, style = solid]\n\"Competitor\" -> \"Competitor*\" [headlabel = \"+\", color = blue, style = solid]\n\"Competitor\" -> \"Event\" [headlabel = \"+\", color = black, style = solid]\n\"Competitor*\" -> \"Rd\" [headlabel = \"\", color = blue, style = dashed]\n\"Indication\" -> \"Competitor\" [headlabel = \"+\", color = crimson, style = solid]\n{ rank = same; \"Drug*\"; \"Event*\"; \"Indication*\"; \"Competitor*\" }\n{ rank = same; \"Rd\"; \"Re\" }\n}","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script><p><strong>What to expect.</strong> The masking is still there. The list
 does not say that it becomes stronger:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="fu"><a href="../reference/restrict_to.html">restrict_to</a></span><span class="op">(</span><span class="va">dag</span>, <span class="st">"Indication*"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table table">
 <thead><tr>
@@ -942,7 +1163,7 @@ does not say that it becomes stronger:</p>
 </table>
 <p><strong>The reports.</strong> With the indication, half of the
 reports are of the competitor. Without it, almost none are:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">indication</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="va">reported</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
 <span>  <span class="va">indication</span>,</span>
@@ -954,7 +1175,7 @@ reports are of the competitor. Without it, almost none are:</p>
 <span><span class="va">increase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">indication</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">drug</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">competitor</span>, <span class="fl">5</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.01</span> <span class="op">*</span> <span class="va">increase</span><span class="op">)</span></span></code></pre></div>
 <p><strong>The analyses.</strong> The right answer is about 2:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="st">"All reports"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Restrict to the indication"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">indication</span><span class="op">)</span>,</span>
@@ -971,27 +1192,27 @@ reports are of the competitor. Without it, almost none are:</p>
 <tbody>
 <tr>
 <td style="text-align:left;"> All reports </td>
-   <td style="text-align:right;"> 335 </td>
-   <td style="text-align:right;"> 4.22 </td>
-   <td style="text-align:left;"> 3.78 to 4.72 </td>
+   <td style="text-align:right;"> 305 </td>
+   <td style="text-align:right;"> 3.82 </td>
+   <td style="text-align:left;"> 3.40 to 4.30 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Restrict to the indication </td>
-   <td style="text-align:right;"> 310 </td>
-   <td style="text-align:right;"> 0.63 </td>
-   <td style="text-align:left;"> 0.56 to 0.71 </td>
+   <td style="text-align:right;"> 287 </td>
+   <td style="text-align:right;"> 0.59 </td>
+   <td style="text-align:left;"> 0.52 to 0.66 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Exclude the competitor </td>
-   <td style="text-align:right;"> 335 </td>
-   <td style="text-align:right;"> 5.67 </td>
-   <td style="text-align:left;"> 5.07 to 6.34 </td>
+   <td style="text-align:right;"> 305 </td>
+   <td style="text-align:right;"> 5.10 </td>
+   <td style="text-align:left;"> 4.54 to 5.73 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Both </td>
-   <td style="text-align:right;"> 310 </td>
-   <td style="text-align:right;"> 2.14 </td>
-   <td style="text-align:left;"> 1.86 to 2.46 </td>
+   <td style="text-align:right;"> 287 </td>
+   <td style="text-align:right;"> 2.04 </td>
+   <td style="text-align:left;"> 1.76 to 2.36 </td>
   </tr>
 </tbody>
 </table>
@@ -1014,7 +1235,7 @@ at which drugs are left in the comparison.</p>
 Half of the people have a genetic variant that makes the event much more
 common, but does not affect who takes the drug. It is not a confounder,
 and no bias is listed:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pv_dag.html">pv_dag</a></span><span class="op">(</span><span class="st">"Drug"</span>, <span class="st">"Event"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_variable.html">add_variable</a></span><span class="op">(</span><span class="st">"Variant"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_variable.html">add_arrow</a></span><span class="op">(</span><span class="st">"Variant"</span>, <span class="st">"Event"</span>, sign <span class="op">=</span> <span class="st">"+"</span><span class="op">)</span></span>
@@ -1023,13 +1244,13 @@ and no bias is listed:</p>
 <p><strong>The reports.</strong> We also look at what happens if the
 drug and the event are sometimes missing, and sometimes recorded by
 mistake:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">variant</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">variant</span>, <span class="fl">0.5</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span> <span class="op">*</span> <span class="va">drug</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">with_errors</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">0.8</span>, <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>The analyses.</strong> The right answer is 3:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="st">"With the variant"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="va">variant</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Without the variant"</span> <span class="op">=</span> <span class="fu">ror</span><span class="op">(</span><span class="va">drug</span>, <span class="va">event</span>, <span class="op">!</span><span class="va">variant</span><span class="op">)</span>,</span>
@@ -1046,27 +1267,27 @@ mistake:</p>
 <tbody>
 <tr>
 <td style="text-align:left;"> With the variant </td>
-   <td style="text-align:right;"> 37525 </td>
-   <td style="text-align:right;"> 2.93 </td>
-   <td style="text-align:left;"> 2.87 to 2.99 </td>
+   <td style="text-align:right;"> 37369 </td>
+   <td style="text-align:right;"> 2.95 </td>
+   <td style="text-align:left;"> 2.89 to 3.01 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Without the variant </td>
-   <td style="text-align:right;"> 6760 </td>
+   <td style="text-align:right;"> 6744 </td>
    <td style="text-align:right;"> 2.99 </td>
    <td style="text-align:left;"> 2.91 to 3.08 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> All reports </td>
-   <td style="text-align:right;"> 44285 </td>
+   <td style="text-align:right;"> 44113 </td>
    <td style="text-align:right;"> 2.08 </td>
    <td style="text-align:left;"> 2.05 to 2.11 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> All reports, with errors </td>
-   <td style="text-align:right;"> 30850 </td>
-   <td style="text-align:right;"> 1.76 </td>
-   <td style="text-align:left;"> 1.74 to 1.79 </td>
+   <td style="text-align:right;"> 30768 </td>
+   <td style="text-align:right;"> 1.77 </td>
+   <td style="text-align:left;"> 1.75 to 1.80 </td>
   </tr>
 </tbody>
 </table>
@@ -1096,33 +1317,33 @@ ratio. The code is in the source of this page.</p>
 <tbody>
 <tr>
 <td style="text-align:left;"> No bias listed </td>
-   <td style="text-align:right;"> 134 </td>
+   <td style="text-align:right;"> 118 </td>
    <td style="text-align:right;"> 0 </td>
    <td style="text-align:right;"> 0 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Only positive </td>
    <td style="text-align:right;"> 10 </td>
-   <td style="text-align:right;"> 216 </td>
+   <td style="text-align:right;"> 219 </td>
    <td style="text-align:right;"> 0 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Only negative </td>
    <td style="text-align:right;"> 2 </td>
    <td style="text-align:right;"> 0 </td>
-   <td style="text-align:right;"> 114 </td>
+   <td style="text-align:right;"> 104 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Different directions </td>
-   <td style="text-align:right;"> 11 </td>
-   <td style="text-align:right;"> 297 </td>
-   <td style="text-align:right;"> 213 </td>
+   <td style="text-align:right;"> 8 </td>
+   <td style="text-align:right;"> 304 </td>
+   <td style="text-align:right;"> 230 </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Only unclear </td>
+   <td style="text-align:right;"> 2 </td>
    <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
-   <td style="text-align:right;"> 1 </td>
+   <td style="text-align:right;"> 2 </td>
   </tr>
 </tbody>
 </table>
@@ -1134,7 +1355,7 @@ directions, either could prevail.</p>
 always pushes the same way. If it does not, the directions can be wrong.
 In this example, both the drug and the event are on average more common
 with age, but not in the middle group:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"young"</span>, <span class="st">"middle"</span>, <span class="st">"old"</span><span class="op">)</span>, <span class="va">n</span>, replace <span class="op">=</span> <span class="cn">TRUE</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">drug</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>young <span class="op">=</span> <span class="fl">0.10</span>, middle <span class="op">=</span> <span class="fl">0.01</span>, old <span class="op">=</span> <span class="fl">0.12</span><span class="op">)</span><span class="op">[</span><span class="va">age</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu">yes</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>young <span class="op">=</span> <span class="fl">0.010</span>, middle <span class="op">=</span> <span class="fl">0.060</span>, old <span class="op">=</span> <span class="fl">0.014</span><span class="op">)</span><span class="op">[</span><span class="va">age</span><span class="op">]</span><span class="op">)</span> <span class="co"># the drug is not here</span></span>
@@ -1146,9 +1367,9 @@ with age, but not in the middle group:</p>
    <th scope="col" style="text-align:left;"> CI </th>
   </tr></thead>
 <tbody><tr>
-<td style="text-align:right;"> 1017 </td>
-   <td style="text-align:right;"> 0.44 </td>
-   <td style="text-align:left;"> 0.41 to 0.47 </td>
+<td style="text-align:right;"> 1047 </td>
+   <td style="text-align:right;"> 0.45 </td>
+   <td style="text-align:left;"> 0.43 to 0.48 </td>
   </tr></tbody>
 </table>
 <p>Two “+” arrows would give a positive bias, but it is negative.</p>
@@ -1183,16 +1404,21 @@ out, and the direction will be “unclear”.</p>
 <td>The selection may have already happened</td>
 </tr>
 <tr class="odd">
+<td>Reports without a suspicion</td>
+<td>Analyse each source separately</td>
+<td>The source can be missing or wrong</td>
+</tr>
+<tr class="even">
 <td>Notoriety</td>
 <td>Use the earlier reports</td>
 <td>There may be too few, or they may have caused the attention</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Masking</td>
 <td>Exclude the competitor</td>
 <td>There may be others that we do not know</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Confounding and masking</td>
 <td>Both together</td>
 <td>All of the above</td>

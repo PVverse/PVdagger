@@ -157,7 +157,10 @@ were 42, with 0.4 expected.
 
 **What else could explain it?** In 1998, a fraudulent paper, now
 retracted, claimed a link. The attention changed what was reported, not
-what happened. In the DAG, its arrows point to the records:
+what happened. It acts on the vaccine and autism together, in two ways.
+Children who had both were more likely to be reported, because someone
+now suspected a link. And some reports were prompted by the attention
+itself, and mention both:
 
 ``` r
 
@@ -167,7 +170,16 @@ plot(mmr)
 ```
 
 **What can be done.** Look at the reports over time, and use those from
-before the attention. This only works if the date is known.
+before the attention. This only works if the date is known. Analysing
+the two periods separately is not enough: the later reports are still
+biased.
+
+The [PVdagger paper](https://doi.org/10.1007/s40264-025-01628-4) draws
+this bias differently, but what can be done is the same. There, the
+attention makes the two records more common separately, and that DAG
+alone would suggest that the later reports can be used too, if analysed
+separately. The DAG here agrees better with the advice to use only the
+earlier ones.
 
 ### Closer monitoring: clozapine and hyperkalaemia
 
@@ -190,6 +202,35 @@ plot(clozapine)
 reports that record laboratory tests. This reduced the
 disproportionality.
 
+### Reports without a suspicion: trials and programmes
+
+Most reports are made because someone suspects a reaction. Others are
+not: in trials, active surveillance and patient support programmes,
+events can be recorded whether or not anyone suspects the drug, and
+these reports can enter the database in large numbers.
+
+**What else could explain a signal?** Suppose that a drug is mostly
+reported from a programme. Events that are rarely suspected to be a
+reaction, such as those that the disease can explain, are more common
+there than among the other reports. The source of the report affects
+both the drug and the event that are recorded:
+
+``` r
+
+programme <- pv_dag("Drug", "Event") |>
+  add_reporting_factor("Programme", drug = "+", event = "+") |>
+  add_measurement("Programme", absence = "informative")
+plot(programme)
+```
+
+If the event is suspected more than others outside the programme, its
+arrow is negative, and the bias can hide a signal.
+
+**What can be done.** Condition on the source of the report: analyse
+each source separately, or adjust for it. This only works if the source
+is recorded correctly. See an example with [simulated
+reports](https://pvverse.github.io/PVdagger/articles/simulations.html#reports-without-a-suspicion).
+
 ### The reason recorded as the event: lanadelumab and hereditary angioedema
 
 **What we see.** 1707 reports, with 0.6 expected.
@@ -207,10 +248,13 @@ plot(lanadelumab)
 
 **What can be done.** No subgroup solves this. It takes clinical
 knowledge, and reading the reports: a drug can also make the disease it
-treats worse. An extremely high disproportionality is a reason to check.
+treats worse.
 
-If the reason for the drug is recorded as a *different* event, use
-[`add_misrecorded_indication()`](https://pvverse.github.io/PVdagger/reference/add_misrecorded_indication.md).
+Here the event is the indication itself. Sometimes the indication is a
+different condition, but is recorded as the event: a report for a
+migraine drug may list “headache”, when it is the migraine being
+treated. In that case, add the indication with
+`add_misrecorded_indication("Migraine")`.
 
 ## 3. What is it compared with?
 
@@ -366,6 +410,7 @@ both results, and say what could bias each of them.
 | Confounding by sex or age | Stratify or adjust | Keep the missing values apart |
 | Notoriety | Use the reports from before | There may be few |
 | Closer monitoring | Restrict to those monitored | Monitoring may not be recorded |
+| Reports without a suspicion | Stratify by or adjust for the source of the report | The source can be missing or wrong |
 | Reason recorded as event | Read the reports | No subgroup solves it |
 | Masking and dilution | Exclude the competing reports | There may be other competitors |
 | Colliders | Do not condition on them | Seriousness and death are common ones |

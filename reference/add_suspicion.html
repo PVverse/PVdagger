@@ -77,7 +77,8 @@ the others. If they are suspected less, as an unexpected reaction can be, the bi
 is negative and can hide a signal, although <code><a href="bias_paths.html">bias_paths()</a></code> lists it as positive.</p>
 <p>This is a collider where both causes are needed (see <code><a href="add_collider.html">add_collider()</a></code>). It is
 not part of every DAG because reports also list drugs and events that nobody
-linked to each other.</p>
+linked to each other. <code><a href="add_reporting_factor.html">add_notoriety()</a></code> already includes it: if the DAG already has
+this suspicion, it is not added again.</p>
     </div>
 
     <div class="section level2">

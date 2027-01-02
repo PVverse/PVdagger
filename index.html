@@ -82,7 +82,7 @@
 <p>Does aripiprazole cause impulsivity? Start from this question, and add one assumption at a time:</p>
 <ul>
 <li>Bipolar disorder is a reason to take aripiprazole, and can itself cause impulsivity. It is often not recorded, but the use of lithium can stand for it.</li>
-<li>After a warning by the FDA, both the drug and the event are reported more.</li>
+<li>After a warning by the FDA, the drug and the event are reported together more.</li>
 <li>Dopamine agonists also cause impulsivity, and make it more common in the other reports.</li>
 </ul>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -101,31 +101,37 @@
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                                                                                                           path</span></span>
-<span><span class="co">#&gt; 1                                                                 Aripiprazole* &lt;- FDA warning -&gt; Impulsivity*</span></span>
-<span><span class="co">#&gt; 2                             Aripiprazole* &lt;- Aripiprazole &lt;- Bipolar disorder -&gt; Impulsivity -&gt; Impulsivity*</span></span>
-<span><span class="co">#&gt; 3 Aripiprazole* -&gt; Any drug reported &lt;- Dopamine agonists* &lt;- Dopamine agonists -&gt; Impulsivity -&gt; Impulsivity*</span></span>
+<span><span class="co">#&gt; 1                                                                   Aripiprazole* -&gt; Suspicion &lt;- Impulsivity*</span></span>
+<span><span class="co">#&gt; 2                                                             Aripiprazole* &lt;- Prompted report -&gt; Impulsivity*</span></span>
+<span><span class="co">#&gt; 3                             Aripiprazole* &lt;- Aripiprazole &lt;- Bipolar disorder -&gt; Impulsivity -&gt; Impulsivity*</span></span>
+<span><span class="co">#&gt; 4 Aripiprazole* -&gt; Any drug reported &lt;- Dopamine agonists* &lt;- Dopamine agonists -&gt; Impulsivity -&gt; Impulsivity*</span></span>
 <span><span class="co">#&gt;       bias note</span></span>
 <span><span class="co">#&gt; 1 positive     </span></span>
 <span><span class="co">#&gt; 2 positive     </span></span>
-<span><span class="co">#&gt; 3 negative</span></span></code></pre></div>
+<span><span class="co">#&gt; 3 positive     </span></span>
+<span><span class="co">#&gt; 4 negative</span></span></code></pre></div>
 <p>An analysis can now be added to the DAG. Here, only the reports with a record of bipolar disorder or lithium are kept, those with dopamine agonists are excluded, and the analysis is limited to the time before the warning:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">analysis</span> <span class="op">&lt;-</span> <span class="va">dag</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/add_composite.html">add_composite</a></span><span class="op">(</span><span class="st">"Disorder or lithium"</span>, of <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bipolar disorder*"</span>, <span class="st">"Lithium*"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/restrict_to.html">restrict_to</a></span><span class="op">(</span><span class="st">"Disorder or lithium"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/restrict_to.html">exclude</a></span><span class="op">(</span><span class="st">"Dopamine agonists*"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="reference/condition_on.html">condition_on</a></span><span class="op">(</span><span class="st">"FDA warning"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="reference/restrict_to.html">exclude</a></span><span class="op">(</span><span class="st">"FDA warning"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-analysis-1.png" alt="The same DAG, where the record of bipolar disorder or lithium is marked as only with, the record of dopamine agonists as only without, and the FDA warning as conditioned on. Only the arrows from bipolar disorder are still red." width="100%"></p>
+<p><img src="reference/figures/README-analysis-1.png" alt="The same DAG, where the record of bipolar disorder or lithium is marked as only with, the record of dopamine agonists as only without, and the FDA warning as only without. The arrows from bipolar disorder, suspicion and prompted reports are still red." width="100%"></p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                                                                               path     bias</span></span>
-<span><span class="co">#&gt; 1 Aripiprazole* &lt;- Aripiprazole &lt;- Bipolar disorder -&gt; Impulsivity -&gt; Impulsivity* positive</span></span>
+<span><span class="co">#&gt; 1                                       Aripiprazole* -&gt; Suspicion &lt;- Impulsivity* positive</span></span>
+<span><span class="co">#&gt; 2                                 Aripiprazole* &lt;- Prompted report -&gt; Impulsivity* positive</span></span>
+<span><span class="co">#&gt; 3 Aripiprazole* &lt;- Aripiprazole &lt;- Bipolar disorder -&gt; Impulsivity -&gt; Impulsivity* positive</span></span>
 <span><span class="co">#&gt;                                                                                                                                                                                        note</span></span>
-<span><span class="co">#&gt; 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true, and details such as severity or dose do not differ with the drug</span></span></code></pre></div>
-<p>Confounding by bipolar disorder is still listed, with what would be needed to remove it. Reports are often incomplete or wrong, so conditioning on what they record can reduce a bias, but is never certain to remove it.</p>
-<p>This example is simplified from <a href="https://doi.org/10.1007/s40264-025-01628-4" class="external-link">Fusaroli et al.</a>, which explains the method.</p>
+<span><span class="co">#&gt; 1                                                                                                                               closed only if FDA warning is the only reason for Suspicion</span></span>
+<span><span class="co">#&gt; 2                                                                                                                         closed only if FDA warning is the only reason for Prompted report</span></span>
+<span><span class="co">#&gt; 3 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true, and details such as severity or dose do not differ with the drug</span></span></code></pre></div>
+<p>Confounding by bipolar disorder and the effects of the warning are still listed, with what would be needed to remove them. Reports are often incomplete or wrong, so conditioning on what they record can reduce a bias, but is never certain to remove it.</p>
+<p>This example is simplified from <a href="https://doi.org/10.1007/s40264-025-01628-4" class="external-link">Fusaroli et al.</a>, which explains the method. The warning is drawn differently from the paper, but addressed in the same way: see <code><a href="reference/add_reporting_factor.html">?add_notoriety</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="what-you-can-add">What you can add<a class="anchor" aria-label="anchor" href="#what-you-can-add"></a>

@@ -39,6 +39,9 @@ This is a collider where both causes are needed (see
 [`add_collider()`](https://pvverse.github.io/PVdagger/reference/add_collider.md)).
 It is not part of every DAG because reports also list drugs and events
 that nobody linked to each other.
+[`add_notoriety()`](https://pvverse.github.io/PVdagger/reference/add_reporting_factor.md)
+already includes it: if the DAG already has this suspicion, it is not
+added again.
 
 ## Examples
 

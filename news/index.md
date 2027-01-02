@@ -55,6 +55,14 @@ direction, and what different analyses could do about them.
   [`add_suspicion()`](https://pvverse.github.io/PVdagger/reference/add_suspicion.md)
   and
   [`add_misrecorded_indication()`](https://pvverse.github.io/PVdagger/reference/add_misrecorded_indication.md).
+  In
+  [`add_notoriety()`](https://pvverse.github.io/PVdagger/reference/add_reporting_factor.md),
+  attention acts on the drug and the event together, through suspicion
+  and prompted reports. The paper and
+  [`create_dag()`](https://pvverse.github.io/PVdagger/reference/create_dag.md)
+  draw it as a common cause of the two records. The advice is the same,
+  to use the reports from before the attention, but the new DAG agrees
+  with it better.
 
 - Add biases from the other reports in the database with
   [`add_drug_competition()`](https://pvverse.github.io/PVdagger/reference/add_drug_competition.md),

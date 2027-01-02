@@ -20,8 +20,10 @@ bias_paths(dag, all = FALSE)
 - all:
 
   Logical. By default, a path is listed only if it is the shortest one
-  through at least one of its arrows. If `TRUE`, all of them are listed,
-  including those only open in strict d-separation.
+  through at least one of its arrows, other than those between two
+  variables of the reporting process, such as from notoriety to
+  suspicion. If `TRUE`, all of them are listed, including those only
+  open in strict d-separation.
 
 ## Value
 

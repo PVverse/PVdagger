@@ -20,9 +20,10 @@ library(PVdagger)
 ## The tools
 
 `yes()` decides at random who has something, given the chance of each
-person. `ror()` gives the reporting odds ratio and its 95% confidence
-interval. It is 1 if the event is reported as often with the drug as
-with the others.
+person. `ror()` counts the reports and gives the reporting odds ratio
+with its 95% confidence interval, calculated with the
+[pvda](https://cran.r-project.org/package=pvda) package. It is 1 if the
+event is reported as often with the drug as with the others.
 
 ``` r
 
@@ -33,11 +34,10 @@ yes <- function(chance) runif(n) < chance
 
 ror <- function(drug, event, keep = TRUE) {
   x <- table(drug[keep], event[keep])
-  estimate <- exp(log(x[2, 2]) + log(x[1, 1]) - log(x[1, 2]) - log(x[2, 1]))
-  margin <- exp(1.96 * sqrt(sum(1 / x)))
+  result <- pvda::ror(a = x[2, 2], b = x[2, 1], c = x[1, 2], d = x[1, 1])
   data.frame(
-    cases = x[2, 2], ROR = round(estimate, 2),
-    CI = sprintf("%.2f to %.2f", estimate / margin, estimate * margin)
+    cases = x[2, 2], ROR = round(result$ror, 2),
+    CI = sprintf("%.2f to %.2f", result$ror2.5, result$ror97.5)
   )
 }
 ```
@@ -304,9 +304,17 @@ data.frame(
 | Each adds its own chance |     0.1 |  0.4 |   0.4 |  0.6 |     0.37 |    1.00 |
 | The chances add up       |     0.1 |  0.4 |   0.4 |  0.7 |     0.44 |    0.75 |
 
-Either cause is enough in all three, and restricting always gives a
-negative bias. Excluding can give a positive bias, none, or a negative
-one. In the last case the two analyses agree, and both are wrong.
+The drug has no effect, so the right answer is always 1. Restricting to
+the serious reports gives a negative bias in all three cases. Excluding
+them gives a positive bias in the first, none in the second, and a
+negative one in the third. The DAG cannot tell which, because it does
+not say how likely a report is to be serious with both the drug and the
+event.
+
+In the third case, the drug looks protective among the serious reports
+and also among the others, although it has no effect. The same result in
+both groups is not a confirmation: splitting the reports by seriousness
+created both.
 
 ### When both are needed
 
@@ -377,18 +385,109 @@ rbind(
 describes the last line. A reaction that nobody expects can be in the
 first one, and there the bias hides the signal.
 
+### Reports without a suspicion
+
+Some reports are made without any suspicion. In trials, active
+surveillance and patient support programmes, events can be recorded
+whether or not someone thinks of a reaction, and these reports can enter
+the database in large numbers.
+
+Suppose that many people in a programme take the drug. Outside it, the
+event is rarely suspected to be a reaction, for example because the
+disease can explain it, and is reported less than other events. In the
+programme, everything is reported. The source of a report then affects
+both the drug and the event that we find in it:
+
+``` r
+
+dag <- pv_dag("Drug", "Event") |>
+  add_reporting_factor("Programme", drug = "+", event = "+") |>
+  add_measurement("Programme", absence = "informative")
+plot(dag)
+```
+
+``` r
+
+bias_paths(dag)
+```
+
+| path                             | bias     | note |
+|:---------------------------------|:---------|:-----|
+| Drug\* \<- Programme -\> Event\* | positive |      |
+
+The drug still has no effect. Here everyone had some event, and `event`
+is the one that we study:
+
+``` r
+
+programme <- yes(0.05)
+drug <- yes(ifelse(programme, 0.8, 0.05))
+event <- yes(0.05) # does not depend on the drug, or on the programme
+reported <- programme | yes(ifelse(event, 0.05, 0.2)) # outside, only if suspected
+
+rbind(
+  "All reports" = ror(drug, event, reported),
+  "Only the programme" = ror(drug, event, reported & programme),
+  "Without the programme" = ror(drug, event, reported & !programme)
+)
+```
+
+|                       | cases |  ROR | CI           |
+|:----------------------|------:|-----:|:-------------|
+| All reports           |  2156 | 2.91 | 2.75 to 3.08 |
+| Only the programme    |  2048 | 0.98 | 0.89 to 1.08 |
+| Without the programme |   108 | 0.88 | 0.72 to 1.06 |
+
+Neither source is biased on its own. The bias comes from mixing them:
+the drug is mostly in the reports where this event is not filtered by
+suspicion. If the event were suspected *more* than the others outside
+the programme, the bias would be negative.
+
+So it is important to condition on the source of the report, by
+analysing each one separately or by adjusting for it. This works if the
+source is recorded correctly. It does not remove a suspicion of this
+drug with this event, which can still bias the reports outside the
+programme.
+
 ### When there is no bias
 
-What matters is how the two causes combine. Here are the chances of
-being selected in the first two cases above, and in a third where the
-drug doubles the chance and the event triples it, whether or not the
-other is there:
+Selecting on something that the drug and the event both affect does not
+always cause bias. Suppose that the drug doubles the chance of being
+selected, and the event triples it, *whether or not the other is there*.
+With both, the chance is then 2 x 3 = 6 times higher.
 
-|                      | Neither | Drug | Event | Both | Exact odds ratio |
-|:---------------------|--------:|-----:|------:|-----:|-----------------:|
-| Either is enough     |    0.30 | 0.90 |  0.90 |  0.9 |             0.33 |
-| Both are needed      |    0.02 | 0.02 |  0.02 |  0.1 |             5.00 |
-| Each acts on its own |    0.05 | 0.10 |  0.15 |  0.3 |             1.00 |
+Take 1,000 people with each combination. The drug has no effect, so the
+event is as common with the drug as without it:
+
+|  | Neither | Drug only | Event only | Both | Event with the drug | Event without the drug |
+|:---|---:|---:|---:|---:|:---|:---|
+| Everyone | 1000 | 1000 | 1000 | 1000 | 50% | 50% |
+| Those selected | 50 | 100 | 150 | 300 | 75% | 75% |
+
+Among those selected, the event is more common than it was, but
+*equally* so with and without the drug. The comparison does not change,
+and the odds ratio is still 1.
+
+There is a bias when the chance with both is not what we get by
+multiplying. In the examples above:
+
+|  | Neither | Drug | Event | Both, if they multiplied | Both, in the example | Exact odds ratio |
+|:---|---:|---:|---:|---:|---:|---:|
+| Either is enough | 0.30 | 0.90 | 0.90 | 2.70 | 0.9 | 0.33 |
+| Both are needed | 0.02 | 0.02 | 0.02 | 0.02 | 0.1 | 5.00 |
+| Each multiplies the chance | 0.05 | 0.10 | 0.15 | 0.30 | 0.3 | 1.00 |
+
+- **Lower than by multiplying:** too few of those selected have both,
+  and the bias is negative. With “either”, one cause already makes
+  selection likely, and the other adds little. Here multiplying would
+  even give 2.7, which no chance can reach.
+- **Higher than by multiplying:** too many have both, and the bias is
+  positive.
+
+This is about those who are selected. Among those left out there is a
+bias even if the chances multiply: here the odds ratio is 0.87. And with
+real reports we rarely know these chances, so we cannot count on them to
+multiply.
 
 **To remember.** Before restricting to some reports, ask whether the
 drug and the event both affect which ones they are. If so, do not
@@ -402,7 +501,10 @@ interpret the result.
 period, the media suggest that it does. From then on, some reports are
 made only because of this attention, and they mention both.
 
-**The DAG.**
+**The DAG.** The attention acts on the drug and the event together, not
+on each separately. It can prompt reports that mention both, and it can
+raise the suspicion, so that people who really have both are more likely
+to be reported:
 
 ``` r
 
@@ -420,11 +522,23 @@ bias_paths(dag)
 
 | path                                   | bias     | note |
 |:---------------------------------------|:---------|:-----|
-| Drug\* \<- Media attention -\> Event\* | positive |      |
+| Drug\* -\> Suspicion \<- Event\*       | positive |      |
+| Drug\* \<- Prompted report -\> Event\* | positive |      |
 
-It would disappear if we could exclude the reports prompted by the
+It would be smaller if we could exclude the reports prompted by the
 attention, but usually nothing in a report says so. What we have is the
-date.
+date. With only the reports from before the attention, the note says
+what is needed:
+
+``` r
+
+bias_paths(exclude(dag, "Media attention"))
+```
+
+| path | bias | note |
+|:---|:---|:---|
+| Drug\* -\> Suspicion \<- Event\* | positive | closed only if Media attention is the only reason for Suspicion |
+| Drug\* \<- Prompted report -\> Event\* | positive | closed only if Media attention is the only reason for Prompted report |
 
 **The reports.**
 
@@ -449,18 +563,42 @@ rbind(
 
 |                      | cases |  ROR | CI           |
 |:---------------------|------:|-----:|:-------------|
-| All reports          |  1464 | 2.95 | 2.79 to 3.12 |
-| Before the attention |   233 | 0.93 | 0.82 to 1.07 |
-| After the attention  |  1231 | 4.99 | 4.68 to 5.32 |
+| All reports          |  1502 | 2.97 | 2.81 to 3.14 |
+| Before the attention |   233 | 0.93 | 0.82 to 1.06 |
+| After the attention  |  1269 | 4.96 | 4.66 to 5.28 |
 
 Two more reports in a thousand are enough to create a strong signal. The
 earlier reports are free from this bias, but there are fewer cases among
-them, and for a new drug there may be none.
+them, and for a new drug there may be none. Looking at the two periods
+separately is not enough, as the later one is still biased.
+
+Here the attention prompted new reports. The result is similar if all
+the reports are true, and the attention only makes people with both more
+likely to be reported:
+
+``` r
+
+drug <- yes(0.05)
+event <- yes(0.05) # does not depend on the drug
+reported <- yes(ifelse(drug & event & after, 0.5, 0.1))
+
+rbind(
+  "All reports" = ror(drug, event, reported),
+  "Before the attention" = ror(drug, event, reported & !after),
+  "After the attention" = ror(drug, event, reported & after)
+)
+```
+
+|                      | cases |  ROR | CI           |
+|:---------------------|------:|-----:|:-------------|
+| All reports          |   736 | 2.93 | 2.70 to 3.19 |
+| Before the attention |   114 | 0.89 | 0.73 to 1.08 |
+| After the attention  |   622 | 5.09 | 4.61 to 5.61 |
 
 ### Attention does not mean that the signal is false
 
-Now the drug doubles the chance of the event. Everything else is the
-same:
+Now the drug doubles the chance of the event. Everything else is as in
+the first example, with the prompted reports:
 
 ``` r
 
@@ -477,9 +615,9 @@ rbind(
 
 |                      | cases |  ROR | CI           |
 |:---------------------|------:|-----:|:-------------|
-| All reports          |  1977 | 3.95 | 3.76 to 4.15 |
-| Before the attention |   505 | 2.01 | 1.83 to 2.20 |
-| After the attention  |  1472 | 5.92 | 5.58 to 6.29 |
+| All reports          |  2060 | 4.18 | 3.99 to 4.39 |
+| Before the attention |   503 | 2.09 | 1.90 to 2.29 |
+| After the attention  |  1557 | 6.19 | 5.84 to 6.56 |
 
 After the attention, the odds ratio is high whether or not the drug has
 an effect. Only the earlier reports tell the two situations apart.
@@ -501,29 +639,29 @@ drugs <- 1e5
 period <- function() {
   data.frame(cases = rbinom(drugs, 500, 0.01), reports = 500, other_cases = rbinom(drugs, 20000, 0.01))
 }
-cells <- function(x) cbind(20000 - x$other_cases, x$reports - x$cases, x$other_cases, x$cases)
-rors <- function(x) apply(cells(x), 1, odds_ratio)
+rors <- function(x) {
+  pvda::ror(a = x$cases, b = x$reports - x$cases, c = x$other_cases, d = 20000 - x$other_cases)
+}
 
 before <- period()
-lower <- rors(before) / exp(1.96 * sqrt(rowSums(1 / cells(before))))
-signal <- before$cases >= 3 & lower > 1
+signal <- before$cases >= 3 & rors(before)$ror2.5 > 1
 unprompted <- period()
 after <- transform(unprompted, cases = cases + 10, reports = reports + 10)
 
 data.frame("Median ROR" = round(c(
-  "Before the attention" = median(rors(before)[signal]),
-  "After the attention" = median(rors(after)[signal]),
-  "After, without the prompted reports" = median(rors(unprompted)[signal])
+  "Before the attention" = median(rors(before)$ror[signal]),
+  "After the attention" = median(rors(after)$ror[signal]),
+  "After, without the prompted reports" = median(rors(unprompted)$ror[signal])
 ), 2), check.names = FALSE)
 ```
 
 |                                     | Median ROR |
 |:------------------------------------|-----------:|
 | Before the attention                |       2.13 |
-| After the attention                 |       2.97 |
-| After, without the prompted reports |       0.98 |
+| After the attention                 |       2.96 |
+| After, without the prompted reports |       0.97 |
 
-These are the 3.3% of the drugs that got attention. The earlier reports
+These are the 3.2% of the drugs that got attention. The earlier reports
 show a signal too, by chance, because that is how these drugs were
 chosen. Only new reports that the attention did not prompt give the
 right answer.
@@ -591,9 +729,9 @@ rbind(
 
 |                                            | cases |  ROR | CI           |
 |:-------------------------------------------|------:|-----:|:-------------|
-| All reports                                |   405 | 0.68 | 0.62 to 0.75 |
-| Exclude the competitor                     |   405 | 2.04 | 1.84 to 2.25 |
-| Exclude the competitor only with the event |   405 | 2.22 | 2.01 to 2.46 |
+| All reports                                |   389 | 0.66 | 0.60 to 0.73 |
+| Exclude the competitor                     |   389 | 1.98 | 1.79 to 2.20 |
+| Exclude the competitor only with the event |   389 | 2.17 | 1.95 to 2.40 |
 
 With all the reports, the drug even looks protective. It did not change:
 what changed is what we compare it with. Excluding the competitor shows
@@ -668,10 +806,10 @@ rbind(
 
 |                            | cases |  ROR | CI           |
 |:---------------------------|------:|-----:|:-------------|
-| All reports                |   335 | 4.22 | 3.78 to 4.72 |
-| Restrict to the indication |   310 | 0.63 | 0.56 to 0.71 |
-| Exclude the competitor     |   335 | 5.67 | 5.07 to 6.34 |
-| Both                       |   310 | 2.14 | 1.86 to 2.46 |
+| All reports                |   305 | 3.82 | 3.40 to 4.30 |
+| Restrict to the indication |   287 | 0.59 | 0.52 to 0.66 |
+| Exclude the competitor     |   305 | 5.10 | 4.54 to 5.73 |
+| Both                       |   287 | 2.04 | 1.76 to 2.36 |
 
 Confounding makes the signal too large. Restricting removes the
 confounding, but now the drug is mostly compared with the competitor,
@@ -726,10 +864,10 @@ rbind(
 
 |                          | cases |  ROR | CI           |
 |:-------------------------|------:|-----:|:-------------|
-| With the variant         | 37525 | 2.93 | 2.87 to 2.99 |
-| Without the variant      |  6760 | 2.99 | 2.91 to 3.08 |
-| All reports              | 44285 | 2.08 | 2.05 to 2.11 |
-| All reports, with errors | 30850 | 1.76 | 1.74 to 1.79 |
+| With the variant         | 37369 | 2.95 | 2.89 to 3.01 |
+| Without the variant      |  6744 | 2.99 | 2.91 to 3.08 |
+| All reports              | 44113 | 2.08 | 2.05 to 2.11 |
+| All reports, with errors | 30768 | 1.77 | 1.75 to 1.80 |
 
 The odds ratio of everyone is not an average of those of the two groups.
 The difference is small if the event is rare in both, but among reports
@@ -750,11 +888,11 @@ code is in the source of this page.
 
 |                      | Exact: no bias | Exact: positive | Exact: negative |
 |:---------------------|---------------:|----------------:|----------------:|
-| No bias listed       |            134 |               0 |               0 |
-| Only positive        |             10 |             216 |               0 |
-| Only negative        |              2 |               0 |             114 |
-| Different directions |             11 |             297 |             213 |
-| Only unclear         |              1 |               1 |               1 |
+| No bias listed       |            118 |               0 |               0 |
+| Only positive        |             10 |             219 |               0 |
+| Only negative        |              2 |               0 |             104 |
+| Different directions |              8 |             304 |             230 |
+| Only unclear         |              2 |               1 |               2 |
 
 When no bias was listed, there was none. When all those listed had the
 same direction, the exact bias was never in the opposite one, although
@@ -776,7 +914,7 @@ ror(drug, event)
 
 | cases |  ROR | CI           |
 |------:|-----:|:-------------|
-|  1017 | 0.44 | 0.41 to 0.47 |
+|  1047 | 0.45 | 0.43 to 0.48 |
 
 Two “+” arrows would give a positive bias, but it is negative.
 
@@ -790,6 +928,7 @@ direction will be “unclear”.
 |----|----|----|
 | Confounding by indication | Restrict to its record | The record can be wrong, or lack details such as severity |
 | Collider | Do not condition on it | The selection may have already happened |
+| Reports without a suspicion | Analyse each source separately | The source can be missing or wrong |
 | Notoriety | Use the earlier reports | There may be too few, or they may have caused the attention |
 | Masking | Exclude the competitor | There may be others that we do not know |
 | Confounding and masking | Both together | All of the above |

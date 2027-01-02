@@ -167,15 +167,24 @@ is “unclear”.</p>
 <div class="section level2">
 <h2 id="say-how-they-are-recorded">3. Say how they are recorded<a class="anchor" aria-label="anchor" href="#say-how-they-are-recorded"></a>
 </h2>
-<p>We can only use what is recorded, and a missing record can mean
-different things:</p>
+<p>We can only use what is recorded. What a report says is usually more
+reliable than what it does not say:</p>
 <ul>
-<li>A missing indication does not mean that there was none. Its absence
-is “ambiguous”, which is the default.</li>
-<li>Sex is usually recorded. Its absence is “informative”: those who are
-not recorded as female can be told apart from those with no
-information.</li>
+<li>
+<strong>Hypothyroidism</strong> is either recorded or not. If it is
+recorded, it is probably the reason for taking the drug. If it is not,
+it may still be the reason, and nobody wrote it down. Its absence is
+“ambiguous”, which is the default.</li>
+<li>
+<strong>Sex</strong> has a value for females and one for males.
+Someone not recorded as female is usually recorded as male, so the two
+can be compared. The absence of “female” is “informative”. If sex is
+missing, we know neither: keep these reports apart, and do not count
+them as male.</li>
 </ul>
+<p>The problem arises when we infer one value from the absence of the
+other: “no hypothyroidism” because it is not recorded, or “male” because
+“female” is not recorded.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="va">dag</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_measurement.html">add_measurement</a></span><span class="op">(</span><span class="st">"Hypothyroidism"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
