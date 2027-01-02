@@ -20,6 +20,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/biases.html">Thinking about bias in disproportionality analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/simulations.html">Seeing the biases in simulated reports</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -96,7 +97,9 @@ to. They must already be in the DAG.</p></dd>
 
 <dt id="arg-sign">sign<a class="anchor" aria-label="anchor" href="#arg-sign"></a></dt>
 <dd><p>Character. "+" or "-" for the direction of the effect, "?" for an
-effect in question, or "" for no sign.</p></dd>
+effect in question, or "" for no sign. Use "+" or "-" only if the effect has
+the same direction throughout: if it rises and then falls, for example with age,
+the direction of the bias can be wrong.</p></dd>
 
 </dl></div>
     <div class="section level2">

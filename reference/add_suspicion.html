@@ -24,6 +24,7 @@ one of them, which can create or inflate a signal."><meta property="og:image" co
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/biases.html">Thinking about bias in disproportionality analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/simulations.html">Seeing the biases in simulated reports</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -70,7 +71,11 @@ one of them, which can create or inflate a signal.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This is a collider where both causes are needed (see <code><a href="add_collider.html">add_collider()</a></code>). It is
+    <p>The other reports are often made because of a suspicion too, of other drugs and
+events. The bias is positive only if this drug and event are suspected more than
+the others. If they are suspected less, as an unexpected reaction can be, the bias
+is negative and can hide a signal, although <code><a href="bias_paths.html">bias_paths()</a></code> lists it as positive.</p>
+<p>This is a collider where both causes are needed (see <code><a href="add_collider.html">add_collider()</a></code>). It is
 not part of every DAG because reports also list drugs and events that nobody
 linked to each other.</p>
     </div>

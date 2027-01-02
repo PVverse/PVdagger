@@ -190,13 +190,16 @@ bias_paths(analysis)
 
 | path | bias | note |
 |:---|:---|:---|
-| Levothyroxine\* \<- Levothyroxine \<- Hypothyroidism -\> Weight gain -\> Weight gain\* | positive | closed only if Hypothyroidism\* is always true and Liothyronine is specific to Hypothyroidism and Liothyronine\* is always true |
+| Levothyroxine\* \<- Levothyroxine \<- Hypothyroidism -\> Weight gain -\> Weight gain\* | positive | closed only if Hypothyroidism\* is always true and Liothyronine is specific to Hypothyroidism and Liothyronine\* is always true, and details such as severity or dose do not differ with the drug |
 | Levothyroxine\* \<- Levothyroxine \<- Female sex -\> Weight gain -\> Weight gain\* | unclear | closed only if Female sex\* is recorded without errors |
 
 Competition is no longer listed. The confounders still are, each with
 what would be needed to remove it:
 
 - Hypothyroidism must be true whenever it is recorded.
+- It must not be more severe in people on levothyroxine than in the
+  others. If the drug is given more to severe cases, which is called
+  channelling, some bias remains.
 - Liothyronine must be used only for hypothyroidism. It is not: it is
   sometimes used for depression. The more this happens, the more bias
   remains, so it is worth repeating the analysis without the surrogate.

@@ -40,12 +40,14 @@ is.
 The signs along the path are multiplied, and reversed for each collider
 where "either" cause is enough to be selected (see
 [`add_collider()`](https://pvverse.github.io/PVdagger/reference/add_collider.md)),
-and again if the reports with the collider are excluded. A "positive"
-bias can create or inflate a signal and a "negative" one can hide it.
-The direction is "unclear" if an arrow has no sign, or if the analysis
-is stratified by a collider or adjusted for it. The DAG says nothing
-about the size of a bias, or about which one prevails when they oppose
-each other.
+or where "both" are needed and the reports with the collider are
+excluded. A "positive" bias can create or inflate a signal and a
+"negative" one can hide it. The direction is "unclear" if an arrow has
+no sign, if the analysis is stratified by a collider or adjusted for it,
+or if it excludes a collider where "either" cause is enough: the
+direction then depends on how much more likely selection is with both
+causes than with one. The DAG says nothing about the size of a bias, or
+about which one prevails when they oppose each other.
 
 `Rd` ("Any drug reported") and `Re` ("Any event reported") mean that a
 report has at least one drug and at least one event, so the drugs, and
@@ -57,7 +59,9 @@ Reports are often incomplete or wrong, so conditioning on a record, such
 as "Migraine\*", never removes the paths through the variable it
 measures. They stay in the list, with a `note` on what would be needed
 to close them. A path that is not listed is closed if the DAG is right,
-which does not mean that the reports are free from bias.
+which does not mean that the reports are free from bias. An empty list
+is about false signals: if the drug does have an effect, its size can
+still be wrong, for example because of random errors in the records.
 
 ## Examples
 

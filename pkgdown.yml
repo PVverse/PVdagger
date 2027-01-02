@@ -4,7 +4,8 @@ pkgdown_sha: ~
 articles:
   articles/biases: biases.html
   PVdagger: PVdagger.html
-last_built: 2027-01-01T23:05Z
+  articles/simulations: simulations.html
+last_built: 2027-01-02T09:19Z
 urls:
   reference: https://pvverse.github.io/PVdagger/reference
   article: https://pvverse.github.io/PVdagger/articles

@@ -27,6 +27,14 @@ The DAG with the new variable and its arrows.
 
 ## Details
 
+The other reports are often made because of a suspicion too, of other
+drugs and events. The bias is positive only if this drug and event are
+suspected more than the others. If they are suspected less, as an
+unexpected reaction can be, the bias is negative and can hide a signal,
+although
+[`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md)
+lists it as positive.
+
 This is a collider where both causes are needed (see
 [`add_collider()`](https://pvverse.github.io/PVdagger/reference/add_collider.md)).
 It is not part of every DAG because reports also list drugs and events

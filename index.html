@@ -42,6 +42,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/biases.html">Thinking about bias in disproportionality analysis</a></li>
+    <li><a class="dropdown-item" href="articles/simulations.html">Seeing the biases in simulated reports</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -121,8 +122,8 @@
 <code class="sourceCode R"><span><span class="fu"><a href="reference/bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                                                                               path     bias</span></span>
 <span><span class="co">#&gt; 1 Aripiprazole* &lt;- Aripiprazole &lt;- Bipolar disorder -&gt; Impulsivity -&gt; Impulsivity* positive</span></span>
-<span><span class="co">#&gt;                                                                                                                      note</span></span>
-<span><span class="co">#&gt; 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true</span></span></code></pre></div>
+<span><span class="co">#&gt;                                                                                                                                                                                        note</span></span>
+<span><span class="co">#&gt; 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true, and details such as severity or dose do not differ with the drug</span></span></code></pre></div>
 <p>Confounding by bipolar disorder is still listed, with what would be needed to remove it. Reports are often incomplete or wrong, so conditioning on what they record can reduce a bias, but is never certain to remove it.</p>
 <p>This example is simplified from <a href="https://doi.org/10.1007/s40264-025-01628-4" class="external-link">Fusaroli et al.</a>, which explains the method.</p>
 </div>

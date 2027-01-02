@@ -345,8 +345,8 @@ bias_paths(tisagenlecleucel)
 
 | path | bias | note |
 |:---|:---|:---|
-| Tisagenlecleucel\* \<- Tisagenlecleucel \<- Leukaemia -\> Anaemia -\> Anaemia\* | positive | closed only if Leukaemia\* is always true |
-| Tisagenlecleucel\* \<- Tisagenlecleucel \<- Leukaemia -\> Other leukaemia drugs -\> Anaemia -\> Anaemia\* | positive | closed only if Leukaemia\* is always true |
+| Tisagenlecleucel\* \<- Tisagenlecleucel \<- Leukaemia -\> Anaemia -\> Anaemia\* | positive | closed only if Leukaemia\* is always true, and details such as severity or dose do not differ with the drug |
+| Tisagenlecleucel\* \<- Tisagenlecleucel \<- Leukaemia -\> Other leukaemia drugs -\> Anaemia -\> Anaemia\* | positive | closed only if Leukaemia\* is always true, and details such as severity or dose do not differ with the drug |
 | Tisagenlecleucel\* -\> Any drug reported \<- Other leukaemia drugs\* \<- Other leukaemia drugs -\> Anaemia -\> Anaemia\* | negative |  |
 
 The DAG shows that masking is still there and that it is negative. It
@@ -375,7 +375,9 @@ records can be wrong, and a smaller group gives a less certain result.
 
 ## What a DAG does not show
 
-- **How large a bias is**, or which one prevails.
+- **How large a bias is**, or which one prevails. [Simulated
+  reports](https://pvverse.github.io/PVdagger/articles/simulations.md)
+  show how much this can vary.
 - **An effect limited to some people.** Hepatitis with ceftriaxone is
   reported about as often as expected overall, but more than expected
   from the age of 75. Look at subgroups for this too, not only to remove

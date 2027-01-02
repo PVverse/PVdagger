@@ -39,6 +39,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/biases.html">Thinking about bias in disproportionality analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/simulations.html">Seeing the biases in simulated reports</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -498,12 +499,12 @@ mask more.</p>
 <tr>
 <td style="text-align:left;"> Tisagenlecleucel* &lt;- Tisagenlecleucel &lt;- Leukaemia -&gt; Anaemia -&gt; Anaemia* </td>
    <td style="text-align:left;"> positive </td>
-   <td style="text-align:left;"> closed only if Leukaemia* is always true </td>
+   <td style="text-align:left;"> closed only if Leukaemia* is always true, and details such as severity or dose do not differ with the drug </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Tisagenlecleucel* &lt;- Tisagenlecleucel &lt;- Leukaemia -&gt; Other leukaemia drugs -&gt; Anaemia -&gt; Anaemia* </td>
    <td style="text-align:left;"> positive </td>
-   <td style="text-align:left;"> closed only if Leukaemia* is always true </td>
+   <td style="text-align:left;"> closed only if Leukaemia* is always true, and details such as severity or dose do not differ with the drug </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Tisagenlecleucel* -&gt; Any drug reported &lt;- Other leukaemia drugs* &lt;- Other leukaemia drugs -&gt; Anaemia -&gt; Anaemia* </td>
@@ -588,7 +589,8 @@ result.</p>
 </h2>
 <ul>
 <li>
-<strong>How large a bias is</strong>, or which one prevails.</li>
+<strong>How large a bias is</strong>, or which one prevails. <a href="simulations.html">Simulated reports</a> show how much this can
+vary.</li>
 <li>
 <strong>An effect limited to some people.</strong> Hepatitis with
 ceftriaxone is reported about as often as expected overall, but more

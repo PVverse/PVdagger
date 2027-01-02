@@ -39,6 +39,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/biases.html">Thinking about bias in disproportionality analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/simulations.html">Seeing the biases in simulated reports</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -302,7 +303,7 @@ stratum</em> (half gold).</p>
 <tr>
 <td style="text-align:left;"> Levothyroxine* &lt;- Levothyroxine &lt;- Hypothyroidism -&gt; Weight gain -&gt; Weight gain* </td>
    <td style="text-align:left;"> positive </td>
-   <td style="text-align:left;"> closed only if Hypothyroidism* is always true and Liothyronine is specific to Hypothyroidism and Liothyronine* is always true </td>
+   <td style="text-align:left;"> closed only if Hypothyroidism* is always true and Liothyronine is specific to Hypothyroidism and Liothyronine* is always true, and details such as severity or dose do not differ with the drug </td>
   </tr>
 <tr>
 <td style="text-align:left;"> Levothyroxine* &lt;- Levothyroxine &lt;- Female sex -&gt; Weight gain -&gt; Weight gain* </td>
@@ -315,6 +316,9 @@ stratum</em> (half gold).</p>
 what would be needed to remove it:</p>
 <ul>
 <li>Hypothyroidism must be true whenever it is recorded.</li>
+<li>It must not be more severe in people on levothyroxine than in the
+others. If the drug is given more to severe cases, which is called
+channelling, some bias remains.</li>
 <li>Liothyronine must be used only for hypothyroidism. It is not: it is
 sometimes used for depression. The more this happens, the more bias
 remains, so it is worth repeating the analysis without the

@@ -96,8 +96,8 @@ disorder are still red.](reference/figures/README-analysis-1.png)
 bias_paths(analysis)
 #>                                                                               path     bias
 #> 1 Aripiprazole* <- Aripiprazole <- Bipolar disorder -> Impulsivity -> Impulsivity* positive
-#>                                                                                                                      note
-#> 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true
+#>                                                                                                                                                                                        note
+#> 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true, and details such as severity or dose do not differ with the drug
 ```
 
 Confounding by bipolar disorder is still listed, with what would be
@@ -197,3 +197,5 @@ dilution.](reference/figures/README-create_dag-1.png)
   analysis](https://pvverse.github.io/PVdagger/articles/biases.md):
 - [Using PVdagger: levothyroxine and weight
   gain](https://pvverse.github.io/PVdagger/articles/PVdagger.md):
+- [Seeing the biases in simulated
+  reports](https://pvverse.github.io/PVdagger/articles/simulations.md):

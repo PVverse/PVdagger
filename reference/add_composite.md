@@ -58,6 +58,6 @@ bias_paths(restrict_to(dag, "Disorder or lithium"))
 #> 1 Aripiprazole* <- Aripiprazole <- Bipolar disorder -> Impulsivity -> Impulsivity*
 #>       bias
 #> 1 positive
-#>                                                                                                                      note
-#> 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true
+#>                                                                                                                                                                                        note
+#> 1 closed only if Bipolar disorder* is always true and Lithium is specific to Bipolar disorder and Lithium* is always true, and details such as severity or dose do not differ with the drug
 ```

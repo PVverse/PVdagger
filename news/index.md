@@ -77,8 +77,9 @@ direction, and what different analyses could do about them.
   which use what is recorded, or with
   [`condition_on()`](https://pvverse.github.io/PVdagger/reference/condition_on.md).
 
-- Two new guides: “Using PVdagger”, and “Thinking about bias in
-  disproportionality analysis”, with real cases.
+- Three new guides: “Using PVdagger”, “Thinking about bias in
+  disproportionality analysis”, with real cases, and “Seeing the biases
+  in simulated reports”. The last two are on the website.
 
 ### Other changes
 

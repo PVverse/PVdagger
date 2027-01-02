@@ -61,8 +61,12 @@ that the drug and the event both make selection more likely:
   association is positive. For example, reports made because someone
   suspects that the drug caused the event.
 
-If each raises the chance of selection independently of the other, there
-is no bias.
+If each multiplies the chance of selection, whether or not the other is
+there, there is no bias among those selected. Excluding them instead
+(see
+[`exclude()`](https://pvverse.github.io/PVdagger/reference/restrict_to.md))
+does not simply reverse the bias: see
+[`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md).
 
 ## Examples
 

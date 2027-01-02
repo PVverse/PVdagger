@@ -42,8 +42,10 @@ The DAG with the variables conditioned on.
 ## Details
 
 None of them is certain to remove a bias. What is recorded is usually
-true, but can be wrong or lack details, such as severity. What is not
-recorded may still be true, unless its absence is "informative" (see
+true, but can be wrong or lack details, such as severity: if the drug is
+given to the more severe cases (channelling), a bias remains even if the
+record is always true. What is not recorded may still be true, unless
+its absence is "informative" (see
 [`add_measurement()`](https://pvverse.github.io/PVdagger/reference/add_measurement.md)).
 [`bias_paths()`](https://pvverse.github.io/PVdagger/reference/bias_paths.md)
 therefore keeps listing the paths through the variable that is measured,
@@ -115,6 +117,6 @@ dag |>
   bias_paths()
 #>                                                     path     bias
 #> 1 Drug A* <- Drug A <- Migraine -> Bleeding -> Bleeding* positive
-#>                                      note
-#> 1 closed only if Migraine* is always true
+#>                                                                                                        note
+#> 1 closed only if Migraine* is always true, and details such as severity or dose do not differ with the drug
 ```

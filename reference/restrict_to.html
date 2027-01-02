@@ -36,6 +36,7 @@ for example with Mantel-Haenszel or a regression.
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/biases.html">Thinking about bias in disproportionality analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/simulations.html">Seeing the biases in simulated reports</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -92,7 +93,9 @@ for example with Mantel-Haenszel or a regression.</p></li>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>None of them is certain to remove a bias. What is recorded is usually true, but
-can be wrong or lack details, such as severity. What is not recorded may still be
+can be wrong or lack details, such as severity: if the drug is given to the more
+severe cases (channelling), a bias remains even if the record is always true.
+What is not recorded may still be
 true, unless its absence is "informative" (see <code><a href="add_measurement.html">add_measurement()</a></code>). <code><a href="bias_paths.html">bias_paths()</a></code>
 therefore keeps listing the paths through the variable that is measured, with a
 note. The method most likely to reduce a bias depends on the bias:</p><ul><li><p>Confounding by an indication or comorbidity: restrict to the reports that
@@ -150,8 +153,8 @@ the Pitfalls of Disproportionality Analysis. Drug Safety.
 <span class="r-in"><span>  <span class="fu"><a href="bias_paths.html">bias_paths</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                     path     bias</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 Drug A* &lt;- Drug A &lt;- Migraine -&gt; Bleeding -&gt; Bleeding* positive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                      note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 closed only if Migraine* is always true</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                        note</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 closed only if Migraine* is always true, and details such as severity or dose do not differ with the drug</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

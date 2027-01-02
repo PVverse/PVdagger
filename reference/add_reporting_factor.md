@@ -33,6 +33,13 @@ add_notoriety(dag, name = "Notoriety")
 
 The DAG with the new variables and their arrows.
 
+## Details
+
+The reports themselves can also create the attention, when an excess is
+noticed. This cannot be drawn, as it would be a cycle. The reports that
+raised the attention then show a signal even if it was due to chance, so
+look for other data to confirm it.
+
 ## Examples
 
 ``` r

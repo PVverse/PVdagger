@@ -58,7 +58,9 @@ add_arrow(dag, from, to, sign = "")
 - sign:
 
   Character. "+" or "-" for the direction of the effect, "?" for an
-  effect in question, or "" for no sign.
+  effect in question, or "" for no sign. Use "+" or "-" only if the
+  effect has the same direction throughout: if it rises and then falls,
+  for example with age, the direction of the bias can be wrong.
 
 ## Value
 
