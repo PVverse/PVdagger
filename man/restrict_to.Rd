@@ -36,7 +36,9 @@ for example with Mantel-Haenszel or a regression.
 }
 \details{
 None of them is certain to remove a bias. What is recorded is usually true, but
-can be wrong or lack details, such as severity. What is not recorded may still be
+can be wrong or lack details, such as severity: if the drug is given to the more
+severe cases (channelling), a bias remains even if the record is always true.
+What is not recorded may still be
 true, unless its absence is "informative" (see \code{\link[=add_measurement]{add_measurement()}}). \code{\link[=bias_paths]{bias_paths()}}
 therefore keeps listing the paths through the variable that is measured, with a
 note. The method most likely to reduce a bias depends on the bias:

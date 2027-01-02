@@ -46,8 +46,9 @@ what different analyses could do about them.
 * Show an analysis with `restrict_to()`, `exclude()`, `stratify_by()` and
   `adjust_for()`, which use what is recorded, or with `condition_on()`.
 
-* Two new guides: "Using PVdagger", and "Thinking about bias in
-  disproportionality analysis", with real cases.
+* Three new guides: "Using PVdagger", "Thinking about bias in disproportionality
+  analysis", with real cases, and "Seeing the biases in simulated reports". The
+  last two are on the website.
 
 ## Other changes
 

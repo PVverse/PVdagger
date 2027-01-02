@@ -278,7 +278,7 @@ None of these is certain to remove a bias. Reports are incomplete, records can b
 
 ## What a DAG does not show
 
-* **How large a bias is**, or which one prevails.
+* **How large a bias is**, or which one prevails. [Simulated reports](simulations.html) show how much this can vary.
 * **An effect limited to some people.** Hepatitis with ceftriaxone is reported about as often as expected overall, but more than expected from the age of 75. Look at subgroups for this too, not only to remove bias.
 * **How the event was defined.** Too few terms can miss reports, and too many can hide a specific reaction.
 * **Reports that are not independent.** Anhedonia with docetaxel had 886 reports and 101 expected, mostly from what was probably a single litigation.

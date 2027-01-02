@@ -73,7 +73,9 @@ pv_dag <- function(drug, event, scenario = c("inquiry", "causal", "non-causal"))
 #' @param from,to Character. The variables that the arrows start from and point
 #'   to. They must already be in the DAG.
 #' @param sign Character. "+" or "-" for the direction of the effect, "?" for an
-#'   effect in question, or "" for no sign.
+#'   effect in question, or "" for no sign. Use "+" or "-" only if the effect has
+#'   the same direction throughout: if it rises and then falls, for example with age,
+#'   the direction of the bias can be wrong.
 #'
 #' @return The DAG with the new variables or arrows.
 #' @export

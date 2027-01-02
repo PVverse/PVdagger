@@ -1,5 +1,6 @@
 biases <- function(dag) bias_paths(dag)$bias
 notes <- function(dag) bias_paths(dag)$note
+details <- ", and details such as severity or dose do not differ with the drug"
 
 test_that("no method is certain to work if the absence of a record is ambiguous", {
   dag <- pv_dag("D", "E") |>
@@ -30,7 +31,7 @@ test_that("excluding a competitor works unless it is also a confounder", {
     add_arrow("Hypertension", c("D", "D2"), sign = "+")
   expect_equal(sort(biases(coprescribed)), c("negative", "positive"))
   expect_equal(biases(exclude(coprescribed, "D2*")), "positive")
-  expect_equal(notes(restrict_to(coprescribed, "D2*")), "closed only if D2* is always true")
+  expect_equal(notes(restrict_to(coprescribed, "D2*")), paste0("closed only if D2* is always true", details))
 })
 
 test_that("conditioning on a collider depends on the method", {
@@ -38,7 +39,7 @@ test_that("conditioning on a collider depends on the method", {
     add_collider("F", drug = "+", event = "+", conditioned = FALSE) |>
     add_measurement("F")
   expect_equal(biases(restrict_to(dag, "F*")), "negative")
-  expect_equal(biases(exclude(dag, "F*")), "positive")
+  expect_equal(biases(exclude(dag, "F*")), "unclear")
   expect_equal(biases(stratify_by(dag, "F*")), "unclear")
   expect_equal(biases(adjust_for(dag, "F*")), "unclear")
 })
@@ -65,7 +66,7 @@ test_that("bias_paths() notes what a record does to the bias", {
     notes(adjust_for(dag, "Migraine*")),
     c(paste0(ambiguous, ", and adjusting pools the reports with and without it"), "")
   )
-  expect_equal(notes(restrict_to(dag, "Migraine*")), c("closed only if Migraine* is always true", ""))
+  expect_equal(notes(restrict_to(dag, "Migraine*")), c(paste0("closed only if Migraine* is always true", details), ""))
 })
 
 test_that("colliders have no note about amplification", {
@@ -83,7 +84,7 @@ test_that("restricting to a surrogate works only if it is specific", {
   expect_equal(nrow(bias_paths(dag)), 1)
   expect_equal(
     notes(restrict_to(dag, "Lithium*")),
-    "closed only if Lithium is specific to Bipolar disorder and Lithium* is always true"
+    paste0("closed only if Lithium is specific to Bipolar disorder and Lithium* is always true", details)
   )
   for (method in list(exclude, stratify_by, adjust_for)) {
     paths <- bias_paths(method(dag, "Lithium*"))
@@ -100,7 +101,7 @@ test_that("restricting to a composite works only if every record tells the same 
     add_composite("Either", of = c("Bipolar disorder*", "Lithium*"))
   expect_equal(notes(restrict_to(dag, "Either")), paste(
     "closed only if Bipolar disorder* is always true and",
-    "Lithium is specific to Bipolar disorder and Lithium* is always true"
+    paste0("Lithium is specific to Bipolar disorder and Lithium* is always true", details)
   ))
   expect_match(notes(exclude(dag, "Either")), "the absence of Either is ambiguous")
 

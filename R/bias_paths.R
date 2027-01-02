@@ -7,11 +7,13 @@
 #' directly or through one of its consequences, and nothing else on it is.
 #'
 #' The signs along the path are multiplied, and reversed for each collider where
-#' "either" cause is enough to be selected (see [add_collider()]), and again if
-#' the reports with the collider are excluded. A "positive"
+#' "either" cause is enough to be selected (see [add_collider()]), or where "both"
+#' are needed and the reports with the collider are excluded. A "positive"
 #' bias can create or inflate a signal and a "negative" one can hide it. The
-#' direction is "unclear" if an arrow has no sign, or if the analysis is stratified
-#' by a collider or adjusted for it. The DAG says nothing about the
+#' direction is "unclear" if an arrow has no sign, if the analysis is stratified
+#' by a collider or adjusted for it, or if it excludes a collider where "either"
+#' cause is enough: the direction then depends on how much more likely selection is
+#' with both causes than with one. The DAG says nothing about the
 #' size of a bias, or about which one prevails when they oppose each other.
 #'
 #' `Rd` ("Any drug reported") and `Re` ("Any event reported") mean that a report has
@@ -23,7 +25,9 @@
 #' "Migraine*", never removes the paths through the variable it measures. They stay
 #' in the list, with a `note` on what would be needed to close them. A path that is
 #' not listed is closed if the DAG is right, which does not mean that the reports
-#' are free from bias.
+#' are free from bias. An empty list is about false signals: if the drug does have an
+#' effect, its size can still be wrong, for example because of random errors in the
+#' records.
 #'
 #' @param dag A DAG created with [pv_dag()].
 #' @param all Logical. By default, a path is listed only if it is the shortest one
@@ -134,7 +138,7 @@ path_direction <- function(dag, path) {
   colliders <- targets[duplicated(targets)]
   either <- dag$nodes$selected_when[match(colliders, dag$nodes$name)] == "either"
   excluded <- vapply(colliders, is_excluded, logical(1), dag = dag)
-  if (anyNA(excluded)) {
+  if (anyNA(excluded) || any(either & excluded)) {
     return("unclear")
   }
   if ((sum(signs == "-") + sum(either) + sum(excluded)) %% 2 == 0) "positive" else "negative"
@@ -154,11 +158,11 @@ path_note <- function(dag, path) {
       ""
     } else if (node$method == "restrict") {
       names <- sub("\\*$", "", records)
-      paste("closed only if", paste0(
+      paste0("closed only if ", paste0(
         ifelse(names %in% told, "", paste(names, "is specific to", told[1], "and ")),
         records, " is always true",
         collapse = " and "
-      ))
+      ), if (node$absence == "ambiguous") ", and details such as severity or dose do not differ with the drug")
     } else if (node$absence == "informative") {
       paste("closed only if", record, "is recorded without errors")
     } else {
@@ -186,7 +190,8 @@ told_by <- function(dag, record) {
 }
 
 # Whether a collider is open because it, or a consequence of it, is excluded. The
-# bias is then reversed. NA if the strata have opposite biases
+# bias is then reversed if both causes are needed, and unclear otherwise. NA if the
+# strata have opposite biases
 is_excluded <- function(dag, collider) {
   consequences <- collider
   while (length(more <- setdiff(dag$edges$to[dag$edges$from %in% consequences], consequences))) {

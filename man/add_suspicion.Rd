@@ -20,6 +20,11 @@ Cases with both are then more likely to be in the database than cases with only
 one of them, which can create or inflate a signal.
 }
 \details{
+The other reports are often made because of a suspicion too, of other drugs and
+events. The bias is positive only if this drug and event are suspected more than
+the others. If they are suspected less, as an unexpected reaction can be, the bias
+is negative and can hide a signal, although \code{\link[=bias_paths]{bias_paths()}} lists it as positive.
+
 This is a collider where both causes are needed (see \code{\link[=add_collider]{add_collider()}}). It is
 not part of every DAG because reports also list drugs and events that nobody
 linked to each other.

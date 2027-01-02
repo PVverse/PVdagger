@@ -101,6 +101,11 @@ add_background_dilution <- function(dag, drug, event) {
 #' country and the type of reporter. Notoriety, such as media attention to a
 #' possible reaction, increases both.
 #'
+#' The reports themselves can also create the attention, when an excess is noticed.
+#' This cannot be drawn, as it would be a cycle. The reports that raised the
+#' attention then show a signal even if it was due to chance, so look for other data
+#' to confirm it.
+#'
 #' @param dag A DAG created with [pv_dag()].
 #' @param name Character. The names of one or more new variables.
 #' @param drug,event Character. The signs of the arrows from the factor to the
@@ -163,6 +168,11 @@ add_ascertainment <- function(dag, caused_by = c("drug", "event"),
 #' Many reports are made because someone suspects that the drug caused the event.
 #' Cases with both are then more likely to be in the database than cases with only
 #' one of them, which can create or inflate a signal.
+#'
+#' The other reports are often made because of a suspicion too, of other drugs and
+#' events. The bias is positive only if this drug and event are suspected more than
+#' the others. If they are suspected less, as an unexpected reaction can be, the bias
+#' is negative and can hide a signal, although [bias_paths()] lists it as positive.
 #'
 #' This is a collider where both causes are needed (see [add_collider()]). It is
 #' not part of every DAG because reports also list drugs and events that nobody

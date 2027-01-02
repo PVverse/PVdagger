@@ -26,6 +26,12 @@ recorded, whether or not they occurred. Examples are the calendar year, the
 country and the type of reporter. Notoriety, such as media attention to a
 possible reaction, increases both.
 }
+\details{
+The reports themselves can also create the attention, when an excess is noticed.
+This cannot be drawn, as it would be a cycle. The reports that raised the
+attention then show a signal even if it was due to chance, so look for other data
+to confirm it.
+}
 \examples{
 pv_dag("Drug A", "Bleeding") |>
   add_reporting_factor("Year", drug = "+", event = "-") |>

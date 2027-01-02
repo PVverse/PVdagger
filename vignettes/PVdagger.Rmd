@@ -138,6 +138,7 @@ bias_paths(analysis)
 Competition is no longer listed. The confounders still are, each with what would be needed to remove it:
 
 * Hypothyroidism must be true whenever it is recorded.
+* It must not be more severe in people on levothyroxine than in the others. If the drug is given more to severe cases, which is called channelling, some bias remains.
 * Liothyronine must be used only for hypothyroidism. It is not: it is sometimes used for depression. The more this happens, the more bias remains, so it is worth repeating the analysis without the surrogate.
 * Sex must be recorded without errors.
 

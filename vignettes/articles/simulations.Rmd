@@ -1,0 +1,652 @@
+---
+title: "Seeing the biases in simulated reports"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 1.8, out.width = "100%"
+)
+
+# Show data frames as tables
+registerS3method("knit_print", "data.frame", function(x, ...) {
+  knitr::raw_html(knitr::kable(x, format = "html", table.attr = 'class="table"'))
+}, envir = asNamespace("knitr"))
+```
+
+With real reports, we never know for certain whether an analysis removed a bias, because we do not know the truth. In a simulation we decide the truth, so we can check.
+
+Each case has the same steps: assume the truth, draw the DAG, ask `bias_paths()` what to expect, simulate the reports, and compare the analyses.
+
+**All the numbers here are invented.** They show what can happen, not how large a bias is in a real database. Change them and run the code again to see what depends on them.
+
+```{r, message = FALSE}
+library(PVdagger)
+```
+
+## The tools
+
+`yes()` decides at random who has something, given the chance of each person. `ror()` gives the reporting odds ratio and its 95% confidence interval. It is 1 if the event is reported as often with the drug as with the others.
+
+```{r}
+set.seed(1)
+n <- 1e6 # reports
+
+yes <- function(chance) runif(n) < chance
+
+ror <- function(drug, event, keep = TRUE) {
+  x <- table(drug[keep], event[keep])
+  estimate <- exp(log(x[2, 2]) + log(x[1, 1]) - log(x[1, 2]) - log(x[2, 1]))
+  margin <- exp(1.96 * sqrt(sum(1 / x)))
+  data.frame(
+    cases = x[2, 2], ROR = round(estimate, 2),
+    CI = sprintf("%.2f to %.2f", estimate / margin, estimate * margin)
+  )
+}
+```
+
+## An indication that is not always recorded
+
+**The truth.** The drug has no effect on the event. People take it for an indication that causes the event, and that is recorded in only half of the reports of people who have it. For a real example, see [insulin and ischaemic stroke](biases.html).
+
+**The DAG.**
+
+```{r}
+dag <- pv_dag("Drug", "Event") |>
+  add_confounder("Indication", drug = "+", event = "+") |>
+  add_measurement("Indication")
+plot(dag)
+```
+
+**What to expect.** A positive bias, which could look like a signal:
+
+```{r}
+bias_paths(dag)
+```
+
+**The reports.** Each line is an arrow of the DAG:
+
+```{r}
+indication <- yes(0.1)
+drug <- yes(ifelse(indication, 0.3, 0.001))
+event <- yes(ifelse(indication, 0.03, 0.01)) # the drug is not here: it has no effect
+recorded <- indication & yes(0.5)
+```
+
+**The analyses.** The right answer is 1:
+
+```{r}
+rbind(
+  "All reports" = ror(drug, event),
+  "Restrict to the recorded indication" = ror(drug, event, recorded),
+  "Exclude the recorded indication" = ror(drug, event, !recorded)
+)
+```
+
+Restricting removes the bias, with fewer cases. Excluding leaves it as it was. We can see why by looking at who really has the indication among the reports that do not record it:
+
+```{r}
+round(100 * c(
+  drug = mean(indication[!recorded & drug]),
+  "other drugs" = mean(indication[!recorded & !drug])
+))
+```
+
+Almost everyone on the drug still has the indication, although nobody wrote it down. This is what `bias_paths()` warns about:
+
+```{r}
+bias_paths(exclude(dag, "Indication*"))
+```
+
+### How complete must the record be?
+
+Here we calculate the results from the chances above, as if there were infinitely many reports, so that nothing is due to chance. We also add adjusting, here with Mantel-Haenszel, which pools the reports with and without the record. The code is in the source of this page, linked at the top.
+
+```{r, echo = FALSE}
+exact_ror <- function(recorded_if_true, recorded_if_false = 0) {
+  # Share of reports with each combination of drug and event
+  share <- function(recorded) {
+    cells <- function(indication, drug, event, recorded_if) {
+      chance <- if (recorded) recorded_if else 1 - recorded_if
+      indication * chance * outer(c(1 - drug, drug), c(1 - event, event))
+    }
+    cells(0.1, 0.3, 0.03, recorded_if_true) + cells(0.9, 0.001, 0.01, recorded_if_false)
+  }
+  ror <- function(x) x[1, 1] * x[2, 2] / (x[1, 2] * x[2, 1])
+  with <- share(TRUE)
+  without <- share(FALSE)
+  # Mantel-Haenszel
+  agree <- function(x) x[1, 1] * x[2, 2] / sum(x)
+  differ <- function(x) x[1, 2] * x[2, 1] / sum(x)
+  adjusted <- (agree(with) + agree(without)) / (differ(with) + differ(without))
+  c(
+    "No correction" = ror(with + without), Exclude = ror(without),
+    Adjust = adjusted, Restrict = ror(with)
+  )
+}
+```
+
+```{r, echo = FALSE, fig.height = 4, fig.alt = "Reporting odds ratio by how often the indication is recorded. Restricting is always 1. Adjusting falls steadily from 2.6 to 1. Excluding stays as high as with no correction until the record is almost complete, and then falls to 1."}
+completeness <- seq(0.01, 1, by = 0.01)
+results <- sapply(completeness, exact_ror)
+colours <- c("No correction" = "grey50", Exclude = "#f47230", Adjust = "#00b894", Restrict = "#257de0")
+par(mar = c(4, 4, 0.5, 0.5), las = 1, bty = "n", fg = "grey70", col.axis = "grey30", col.lab = "grey30")
+matplot(100 * completeness, t(results),
+  type = "l", lty = c(2, 1, 1, 1), lwd = 2, col = colours, ylim = c(0.8, 3),
+  xlab = "Indication recorded, among those who have it (%)", ylab = "Reporting odds ratio"
+)
+text(c(62, 45, 60, 45), c(2.5, 2.85, 1.72, 0.9), names(colours), col = "grey20")
+```
+
+* **Restricting** works even if the record is rarely there, as long as it is true and recording it does not depend on the drug or the event.
+* **Adjusting** removes only the part of the bias that is recorded.
+* **Excluding** does almost nothing until the record is nearly complete. With 90% of the indications recorded, the odds ratio is still `r sprintf("%.1f", exact_ror(0.9)["Exclude"])`.
+
+### What if the record can be wrong?
+
+Now the indication is also recorded, by mistake, in 5% of the people who do not have it:
+
+```{r, echo = FALSE}
+round(rbind(
+  "Never by mistake" = exact_ror(0.5),
+  "Sometimes by mistake" = exact_ror(0.5, recorded_if_false = 0.05)
+), 2) |> as.data.frame()
+```
+
+Restricting is still the best choice here, but it no longer removes the bias. Among the reports that record the indication, those on the drug have it, while many of the others do not. This is why `bias_paths()` keeps listing the bias, with a condition:
+
+```{r}
+bias_paths(restrict_to(dag, "Indication*"))
+```
+
+### What if the record is true, but lacks details?
+
+Now the indication is always recorded, and never by mistake, but it can be mild, moderate or severe. With a more severe one, both the drug and the event are more common. We restrict to the indication, so everyone here has it:
+
+```{r}
+severity <- sample(c("mild", "moderate", "severe"), n, replace = TRUE, prob = c(0.5, 0.3, 0.2))
+drug <- yes(c(mild = 0.05, moderate = 0.2, severe = 0.5)[severity])
+event <- yes(c(mild = 0.01, moderate = 0.03, severe = 0.09)[severity]) # the drug is not here
+
+rbind(
+  "Restrict to the indication" = ror(drug, event),
+  "Restrict to the severe indication" = ror(drug, event, severity == "severe")
+)
+```
+
+This is called channelling: the drug is given more to those with a more severe disease. It is why the note above asks for more than a record that is always true.
+
+**To remember.** Ask not only whether a confounder is recorded, but also how often it is missing and how often it is wrong, whether this depends on the drug or the event, and which details are lost.
+
+## Selecting on something that the drug and the event both affect
+
+**The truth.** The drug has no effect on the event. A report is more likely to be serious if it has the drug, for example because it is used for a serious disease, or the event. Either is enough. For a real example, see [pembrolizumab and cardiac failure](biases.html).
+
+**The DAG.** Seriousness is a collider. We analyse only the serious reports:
+
+```{r}
+dag <- pv_dag("Drug", "Event") |>
+  add_collider("Serious", drug = "+", event = "+", selected_when = "either")
+plot(dag)
+```
+
+**What to expect.** A negative bias, which could hide a signal:
+
+```{r}
+bias_paths(dag)
+```
+
+If we exclude the serious reports instead, the direction is unclear. We will see why below:
+
+```{r}
+bias_paths(exclude(dag, "Serious"))
+```
+
+**The reports.**
+
+```{r}
+drug <- yes(0.05)
+event <- yes(0.02) # does not depend on the drug
+serious <- yes(ifelse(drug | event, 0.9, 0.3))
+```
+
+**The analyses.** The right answer is 1:
+
+```{r}
+rbind(
+  "All reports" = ror(drug, event),
+  "Restrict to serious reports" = ror(drug, event, serious),
+  "Exclude serious reports" = ror(drug, event, !serious)
+)
+```
+
+There was no bias until we created it. Among the serious reports, those without the drug have the event more often than usual, as it is one of the things that made them serious. This makes the event look less common with the drug.
+
+### Excluding is not the opposite of restricting
+
+Above, excluding the serious reports gave a positive bias. This depends on how likely a report is to be serious with both the drug and the event, compared with only one of them. Here are the exact odds ratios with other chances:
+
+```{r}
+odds_ratio <- function(x) x[1] * x[4] / (x[2] * x[3]) # neither, drug, event, both
+
+serious <- rbind(
+  "Both are as good as one" = c(0.3, 0.9, 0.9, 0.9),
+  "Each adds its own chance" = c(0.1, 0.4, 0.4, 0.6),
+  "The chances add up" = c(0.1, 0.4, 0.4, 0.7)
+)
+data.frame(
+  Neither = serious[, 1], Drug = serious[, 2], Event = serious[, 3], Both = serious[, 4],
+  Restrict = round(apply(serious, 1, odds_ratio), 2),
+  Exclude = round(apply(1 - serious, 1, odds_ratio), 2)
+)
+```
+
+Either cause is enough in all three, and restricting always gives a negative bias. Excluding can give a positive bias, none, or a negative one. In the last case the two analyses agree, and both are wrong.
+
+### When both are needed
+
+The direction changes if the drug and the event must occur *together*. This is the case when people report because they suspect that the drug caused the event. Now `yes()` decides among people, not reports, and only some of them are reported:
+
+```{r}
+dag <- pv_dag("Drug", "Event") |>
+  add_suspicion()
+plot(dag)
+bias_paths(dag)
+```
+
+```{r}
+drug <- yes(0.05)
+event <- yes(0.02) # does not depend on the drug
+reported <- yes(ifelse(drug & event, 0.1, 0.02))
+
+rbind(
+  "Everyone" = ror(drug, event),
+  "Those reported" = ror(drug, event, reported)
+)
+```
+
+We only ever see the second line. No subgroup removes this bias, because the selection happened before the reports reached us.
+
+But why are the others reported? Often because someone suspected *another* drug of *another* event. What matters is whether this pair is suspected more than the others, which here are all reported with a chance of 0.5:
+
+```{r}
+reported_if <- function(suspected) yes(ifelse(drug & event, suspected, 0.5))
+
+rbind(
+  "Suspected less than the others" = ror(drug, event, reported_if(0.2)),
+  "Suspected as much" = ror(drug, event, reported_if(0.5)),
+  "Suspected more" = ror(drug, event, reported_if(0.9))
+)
+```
+
+`add_suspicion()` describes the last line. A reaction that nobody expects can be in the first one, and there the bias hides the signal.
+
+### When there is no bias
+
+What matters is how the two causes combine. Here are the chances of being selected in the first two cases above, and in a third where the drug doubles the chance and the event triples it, whether or not the other is there:
+
+```{r, echo = FALSE}
+chances <- rbind(
+  "Either is enough" = c(0.3, 0.9, 0.9, 0.9),
+  "Both are needed" = c(0.02, 0.02, 0.02, 0.1),
+  "Each acts on its own" = c(0.05, 0.1, 0.15, 0.3)
+)
+data.frame(
+  Neither = chances[, 1], Drug = chances[, 2], Event = chances[, 3], Both = chances[, 4],
+  "Exact odds ratio" = round(chances[, 1] * chances[, 4] / (chances[, 2] * chances[, 3]), 2),
+  check.names = FALSE
+)
+```
+
+**To remember.** Before restricting to some reports, ask whether the drug and the event both affect which ones they are. If so, do not restrict to them, and do not exclude them either. If the selection has already happened, as with suspicion, keep the bias in mind when you interpret the result.
+
+## Reports prompted by media attention
+
+**The truth.** The drug has no effect on the event. Halfway through the period, the media suggest that it does. From then on, some reports are made only because of this attention, and they mention both.
+
+**The DAG.**
+
+```{r, fig.height = 2.3}
+dag <- pv_dag("Drug", "Event") |>
+  add_notoriety("Media attention")
+plot(dag)
+```
+
+**What to expect.** A positive bias:
+
+```{r}
+bias_paths(dag)
+```
+
+It would disappear if we could exclude the reports prompted by the attention, but usually nothing in a report says so. What we have is the date.
+
+**The reports.**
+
+```{r}
+after <- yes(0.5)
+prompted <- after & yes(0.002) # a few extra reports
+drug <- yes(0.05) | prompted
+event <- yes(0.01) | prompted # does not depend on the drug
+```
+
+**The analyses.** The right answer is 1:
+
+```{r}
+rbind(
+  "All reports" = ror(drug, event),
+  "Before the attention" = ror(drug, event, !after),
+  "After the attention" = ror(drug, event, after)
+)
+```
+
+Two more reports in a thousand are enough to create a strong signal. The earlier reports are free from this bias, but there are fewer cases among them, and for a new drug there may be none.
+
+### Attention does not mean that the signal is false
+
+Now the drug doubles the chance of the event. Everything else is the same:
+
+```{r}
+drug <- yes(0.05)
+event <- yes(ifelse(drug, 0.02, 0.01)) | prompted
+drug <- drug | prompted
+
+rbind(
+  "All reports" = ror(drug, event),
+  "Before the attention" = ror(drug, event, !after),
+  "After the attention" = ror(drug, event, after)
+)
+```
+
+After the attention, the odds ratio is high whether or not the drug has an effect. Only the earlier reports tell the two situations apart.
+
+### When the reports create the attention
+
+So far the attention came from outside. Often the reports come first: an excess is noticed, the attention follows, and it brings more reports. The DAG cannot show this, as the arrows would go around in a circle.
+
+Here are 100,000 drugs, none with an effect, each with 500 reports in each period. If the first period shows a signal, with at least 3 cases and a confidence interval above 1, the attention brings 10 more cases in the second:
+
+```{r}
+drugs <- 1e5
+period <- function() {
+  data.frame(cases = rbinom(drugs, 500, 0.01), reports = 500, other_cases = rbinom(drugs, 20000, 0.01))
+}
+cells <- function(x) cbind(20000 - x$other_cases, x$reports - x$cases, x$other_cases, x$cases)
+rors <- function(x) apply(cells(x), 1, odds_ratio)
+
+before <- period()
+lower <- rors(before) / exp(1.96 * sqrt(rowSums(1 / cells(before))))
+signal <- before$cases >= 3 & lower > 1
+unprompted <- period()
+after <- transform(unprompted, cases = cases + 10, reports = reports + 10)
+
+data.frame("Median ROR" = round(c(
+  "Before the attention" = median(rors(before)[signal]),
+  "After the attention" = median(rors(after)[signal]),
+  "After, without the prompted reports" = median(rors(unprompted)[signal])
+), 2), check.names = FALSE)
+```
+
+These are the `r sprintf("%.1f", 100 * mean(signal))`% of the drugs that got attention. The earlier reports show a signal too, by chance, because that is how these drugs were chosen. Only new reports that the attention did not prompt give the right answer.
+
+This is a simplification. Real attention can also increase the reports of the drug with other events, or of the event with other drugs, and these push the odds ratio down instead.
+
+**To remember.** Look at the reports over time. If the signal was there before the attention, the attention did not create it, but the signal may have created the attention: look for other data to confirm it. If it was not there, there may be a bias, or there were too few reports to see it.
+
+## Another drug that hides the signal
+
+**The truth.** The drug doubles the chance of the event. Another drug, the competitor, increases it twenty times and is in many reports.
+
+**The DAG.**
+
+```{r, fig.height = 2.8}
+dag <- pv_dag("Drug", "Event") |>
+  add_drug_competition("Competitor")
+plot(dag)
+```
+
+**What to expect.** A negative bias, called masking, which could hide the signal:
+
+```{r}
+bias_paths(dag)
+```
+
+If we exclude the competitor, `bias_paths(exclude(dag, "Competitor*"))` lists no bias.
+
+**The reports.** To keep it simple, each report has only one drug:
+
+```{r}
+drugs <- c("drug", "competitor", "other")
+reported <- sample(drugs, n, replace = TRUE, prob = c(0.02, 0.1, 0.88))
+drug <- reported == "drug"
+competitor <- reported == "competitor"
+event <- yes(ifelse(competitor, 0.2, ifelse(drug, 0.02, 0.01)))
+```
+
+**The analyses.** The right answer is about 2:
+
+```{r}
+rbind(
+  "All reports" = ror(drug, event),
+  "Exclude the competitor" = ror(drug, event, !competitor),
+  "Exclude the competitor only with the event" = ror(drug, event, !(competitor & event))
+)
+```
+
+With all the reports, the drug even looks protective. It did not change: what changed is what we compare it with. Excluding the competitor shows the signal. If we exclude it only when it is reported with the event, its other reports stay, and make the event look slightly rarer than it is with other drugs.
+
+**To remember.** Before concluding that there is no signal, look at which drugs are in the other reports of the event.
+
+## Solving one bias, worsening another
+
+**The truth.** The drug doubles the chance of the event again. It is taken for an indication that triples it. The competitor is now another drug for the *same* indication. The indication is always recorded, and never by mistake.
+
+**The DAG.** We restrict to the indication, to remove the confounding:
+
+```{r, fig.height = 3.2}
+dag <- pv_dag("Drug", "Event") |>
+  add_confounder("Indication", drug = "+", event = "+") |>
+  add_measurement("Indication") |>
+  add_drug_competition("Competitor") |>
+  add_arrow("Indication", "Competitor", sign = "+")
+plot(restrict_to(dag, "Indication*"))
+```
+
+**What to expect.** The masking is still there. The list does not say that it becomes stronger:
+
+```{r}
+bias_paths(restrict_to(dag, "Indication*"))
+```
+
+**The reports.** With the indication, half of the reports are of the competitor. Without it, almost none are:
+
+```{r}
+indication <- yes(0.05)
+reported <- ifelse(
+  indication,
+  sample(drugs, n, replace = TRUE, prob = c(0.1, 0.5, 0.4)),
+  sample(drugs, n, replace = TRUE, prob = c(0.001, 0.001, 0.998))
+)
+drug <- reported == "drug"
+competitor <- reported == "competitor"
+increase <- ifelse(indication, 3, 1) * ifelse(drug, 2, 1) * ifelse(competitor, 5, 1)
+event <- yes(0.01 * increase)
+```
+
+**The analyses.** The right answer is about 2:
+
+```{r}
+rbind(
+  "All reports" = ror(drug, event),
+  "Restrict to the indication" = ror(drug, event, indication),
+  "Exclude the competitor" = ror(drug, event, !competitor),
+  "Both" = ror(drug, event, indication & !competitor)
+)
+```
+
+Confounding makes the signal too large. Restricting removes the confounding, but now the drug is mostly compared with the competitor, and the signal disappears. Only the two together give the right answer, and only because we know the competitor and the indication is perfectly recorded.
+
+**To remember.** If a signal disappears after restricting, it may have been confounding, or it may now be masked. Look at which drugs are left in the comparison.
+
+## When no bias is listed
+
+### The signal is not false, but its size can be wrong
+
+**The truth.** The drug triples the odds of the event. Half of the people have a genetic variant that makes the event much more common, but does not affect who takes the drug. It is not a confounder, and no bias is listed:
+
+```{r}
+dag <- pv_dag("Drug", "Event") |>
+  add_variable("Variant") |>
+  add_arrow("Variant", "Event", sign = "+")
+nrow(bias_paths(dag))
+```
+
+**The reports.** We also look at what happens if the drug and the event are sometimes missing, and sometimes recorded by mistake:
+
+```{r}
+variant <- yes(0.5)
+drug <- yes(0.1)
+event <- yes(plogis(qlogis(ifelse(variant, 0.5, 0.05)) + log(3) * drug))
+with_errors <- function(x) yes(ifelse(x, 0.8, 0.01))
+```
+
+**The analyses.** The right answer is 3:
+
+```{r}
+rbind(
+  "With the variant" = ror(drug, event, variant),
+  "Without the variant" = ror(drug, event, !variant),
+  "All reports" = ror(drug, event),
+  "All reports, with errors" = ror(with_errors(drug), with_errors(event))
+)
+```
+
+The odds ratio of everyone is not an average of those of the two groups. The difference is small if the event is rare in both, but among reports it may not be. So a result can change after restricting even if there was no confounding to remove. Random errors make the signal smaller still.
+
+If the drug had no effect, all four would be 1. An empty list is about false signals, not about size.
+
+### Checking many DAGs
+
+We chose the examples on this page. To be fairer, we also draw 1000 DAGs at random, with other causes, competitors and selections, and random chances that combine in different ways. The drug never has an effect. For each, we compare the biases listed with the exact odds ratio. The code is in the source of this page.
+
+```{r, echo = FALSE}
+# Chance of a variable, given which of its causes push it up
+chance_from <- function(pushed, how) {
+  base <- runif(1, 0.02, 0.3)
+  by_cause <- function(from, to) sweep(pushed, 2, runif(ncol(pushed), from, to), "*")
+  switch(how,
+    separate = 1 - (1 - base) * exp(rowSums(log(1 - by_cause(0.2, 0.9)))),
+    logistic = plogis(qlogis(base) + rowSums(by_cause(0.3, 3))),
+    either = ifelse(rowSums(pushed) > 0, runif(1, 0.5, 0.95), base),
+    both = ifelse(rowSums(pushed) == ncol(pushed), runif(1, 0.5, 0.95), base)
+  )
+}
+
+exact_direction <- function(dag) {
+  nodes <- dag$nodes
+  g <- as.matrix(expand.grid(rep(list(0:1), nrow(nodes))))
+  colnames(g) <- nodes$name
+  how <- sample(c("separate", "logistic", "either"), 1)
+  weight <- 1
+  for (i in seq_len(nrow(nodes))) {
+    name <- nodes$name[i]
+    causes <- dag$edges[dag$edges$to == name, ]
+    pushed <- g[, causes$from, drop = FALSE] == rep(causes$sign == "+", each = nrow(g))
+    chance <- if (name %in% c("Rd", "Re")) {
+      # A report can also have drugs and events that are not in the DAG
+      ifelse(rowSums(pushed) > 0, 1, runif(1, 0.2, 0.9))
+    } else if (nrow(causes) == 0) {
+      runif(1, 0.05, 0.6)
+    } else {
+      chance_from(pushed, if (nodes$selected_when[i] == "both") "both" else how)
+    }
+    weight <- weight * ifelse(g[, name] == 1, chance, 1 - chance)
+    if (nodes$conditioned[i]) weight <- weight * (g[, name] == (nodes$method[i] != "exclude"))
+  }
+  total <- function(d, e) sum(weight[g[, "D*"] == d & g[, "E*"] == e])
+  log_ror <- log(odds_ratio(c(total(0, 0), total(1, 0), total(0, 1), total(1, 1))))
+  if (abs(log_ror) < 1e-9) "none" else if (log_ror > 0) "positive" else "negative"
+}
+
+random_dag <- function() {
+  sometimes <- function(chance) runif(1) < chance
+  others <- paste0("U", seq_len(sample(3, 1)))
+  dag <- pv_dag("D", "E", scenario = "non-causal") |> add_variable(others)
+  for (competitor in c("D2", "E2")) {
+    if (sometimes(0.35)) {
+      dag <- add_variable(dag, competitor) |>
+        add_measurement(competitor) |>
+        add_arrow(paste0(competitor, "*"), if (competitor == "D2") "Rd" else "Re", "+")
+    }
+  }
+  selection <- if (sometimes(0.4)) "Selection"
+  # The event comes before the drug, so that the drug cannot cause it
+  order <- sample(intersect(c(others, "D", "D2", "E", "E2"), dag$nodes$name))
+  order[order %in% c("D", "E")] <- c("E", "D")
+  if (length(selection)) {
+    dag <- add_variable(dag, selection, conditioned = TRUE, selected_when = sample(c("either", "both"), 1))
+  }
+  for (i in seq_along(order)) {
+    for (to in c(order[-seq_len(i)], "D*", "E*", selection)) {
+      exists <- any(dag$edges$from == order[i] & dag$edges$to == to)
+      if (!exists && sometimes(0.3)) {
+        dag <- add_arrow(dag, order[i], to, if (sometimes(0.7)) "+" else "-")
+      }
+    }
+  }
+  if (length(selection) && sometimes(0.5)) dag <- exclude(dag, selection)
+  if (sometimes(0.3)) dag <- condition_on(dag, sample(others, 1))
+  dag
+}
+
+random <- replicate(1000, {
+  dag <- random_dag()
+  listed <- unique(bias_paths(dag)$bias)
+  c(
+    listed = if (length(listed) == 0) "none" else if (length(listed) == 1) listed else "mixed",
+    exact = exact_direction(dag)
+  )
+})
+agreement <- table(
+  factor(random["listed", ], c("none", "positive", "negative", "mixed", "unclear")),
+  factor(random["exact", ], c("none", "positive", "negative"))
+)
+# Fail if the text below is no longer true
+stopifnot(
+  agreement["none", c("positive", "negative")] == 0,
+  agreement["positive", "negative"] == 0, agreement["negative", "positive"] == 0
+)
+rownames(agreement) <- c(
+  "No bias listed", "Only positive", "Only negative", "Different directions", "Only unclear"
+)
+colnames(agreement) <- c("Exact: no bias", "Exact: positive", "Exact: negative")
+as.data.frame.matrix(agreement)
+```
+
+When no bias was listed, there was none. When all those listed had the same direction, the exact bias was never in the opposite one, although sometimes there was no bias at all. When they had different directions, either could prevail.
+
+This is not a proof. Here everything is yes or no, and each cause always pushes the same way. If it does not, the directions can be wrong. In this example, both the drug and the event are on average more common with age, but not in the middle group:
+
+```{r}
+age <- sample(c("young", "middle", "old"), n, replace = TRUE, prob = c(0.3, 0.4, 0.3))
+drug <- yes(c(young = 0.10, middle = 0.01, old = 0.12)[age])
+event <- yes(c(young = 0.010, middle = 0.060, old = 0.014)[age]) # the drug is not here
+ror(drug, event)
+```
+
+Two "+" arrows would give a positive bias, but it is negative.
+
+**To remember.** Give an arrow a sign only if the effect has the same direction throughout. If it rises and falls, leave the sign out, and the direction will be "unclear".
+
+## What to take from here
+
+| Bias | What worked here | Why it may not work with real reports |
+|---|---|---|
+| Confounding by indication | Restrict to its record | The record can be wrong, or lack details such as severity |
+| Collider | Do not condition on it | The selection may have already happened |
+| Notoriety | Use the earlier reports | There may be too few, or they may have caused the attention |
+| Masking | Exclude the competitor | There may be others that we do not know |
+| Confounding and masking | Both together | All of the above |
+
+In each case we knew the truth, the DAG was right, and only the biases we added were there. With real reports none of this is certain, and several biases act at once. If a result changes a lot between analyses, this is a reason to look for an explanation, not to choose the one we prefer.
+
+For real cases, see [Thinking about bias in disproportionality analysis](biases.html).

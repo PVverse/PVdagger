@@ -39,7 +39,9 @@ sets the direction of the bias; see \code{\link[=add_collider]{add_collider()}}.
 to. They must already be in the DAG.}
 
 \item{sign}{Character. "+" or "-" for the direction of the effect, "?" for an
-effect in question, or "" for no sign.}
+effect in question, or "" for no sign. Use "+" or "-" only if the effect has
+the same direction throughout: if it rises and then falls, for example with age,
+the direction of the bias can be wrong.}
 }
 \value{
 The DAG with the new variables or arrows.

@@ -108,7 +108,6 @@ test_that("directions match the exact odds ratios when the drug has no effect", 
         add_confounder(no_effect, "C", drug, event),
         add_collider(no_effect, "F", drug, event, selected_when = "either"),
         add_collider(no_effect, "F", drug, event, selected_when = "both"),
-        add_collider(no_effect, "F", drug, event, selected_when = "either") |> exclude("F"),
         add_collider(no_effect, "F", drug, event, selected_when = "both") |> exclude("F")
       ))
     }
@@ -125,6 +124,24 @@ test_that("directions match the exact odds ratios when the drug has no effect", 
       expect_equal(directions(dag), if (exact_odds_ratio(dag, chances) > 1) "positive" else "negative")
     }
   }
+})
+
+test_that("excluding a collider where either cause is enough has an unclear direction", {
+  dag <- add_collider(no_effect, "F", "+", "+", selected_when = "either")
+  expect_equal(directions(dag), "negative")
+  expect_equal(directions(exclude(dag, "F")), "unclear")
+
+  # Chances of selection with neither, the drug, the event and both
+  odds_ratio <- function(x) x[1] * x[4] / (x[2] * x[3])
+  as_good_as_both <- c(0.3, 0.9, 0.9, 0.9)
+  separate <- c(0.1, 0.4, 0.4, 0.6) # 1 - 0.9 * (2 / 3)^2
+  added <- c(0.1, 0.4, 0.4, 0.7)
+  for (chances in list(as_good_as_both, separate, added)) {
+    expect_lt(odds_ratio(chances), 1)
+  }
+  expect_gt(odds_ratio(1 - as_good_as_both), 1)
+  expect_equal(odds_ratio(1 - separate), 1)
+  expect_lt(odds_ratio(1 - added), 1)
 })
 
 test_that("a record removes confounding only under the conditions in the note", {

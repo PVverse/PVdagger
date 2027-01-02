@@ -48,8 +48,9 @@ add_mediator <- function(dag, name, drug = "", event = "") {
 #'   association is positive. For example, reports made because someone suspects
 #'   that the drug caused the event.
 #'
-#' If each raises the chance of selection independently of the other, there is no
-#' bias.
+#' If each multiplies the chance of selection, whether or not the other is there,
+#' there is no bias among those selected. Excluding them instead (see [exclude()])
+#' does not simply reverse the bias: see [bias_paths()].
 #'
 #' @inheritParams add_confounder
 #' @param selected_when Character. Whether "either" the drug or the event is
