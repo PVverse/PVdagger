@@ -31,7 +31,8 @@
 #'
 #' @param dag A DAG created with [pv_dag()].
 #' @param all Logical. By default, a path is listed only if it is the shortest one
-#'   through at least one of its arrows. If `TRUE`, all of them are listed,
+#'   through at least one of its arrows, other than those between two variables of the
+#'   reporting process, such as from notoriety to suspicion. If `TRUE`, all of them are listed,
 #'   including those only open in strict d-separation.
 #'
 #' @return A data frame with one row per path, from the shortest, and its `bias`:
@@ -145,7 +146,8 @@ path_direction <- function(dag, path) {
 }
 
 # What the records conditioned on tell about the variables on the path, other than
-# colliders. A record never closes the path for certain, as it can be wrong
+# colliders, or whether the reporting on the path had a cause that is excluded. A
+# record never closes the path for certain, as it can be wrong
 path_note <- function(dag, path) {
   targets <- dag$edges$to[path]
   colliders <- targets[duplicated(targets)]
@@ -154,7 +156,12 @@ path_note <- function(dag, path) {
     node <- dag$nodes[dag$nodes$name == record, ]
     records <- combined_records(dag, record)
     told <- intersect(variables, Reduce(intersect, lapply(records, told_by, dag = dag)))
-    if (length(told) == 0) {
+    reasons <- dag$edges$to[dag$edges$from == record & dag$edges$sign == "+"]
+    caused <- intersect(path_nodes(dag, path), reasons)
+    caused <- setdiff(caused[dag$nodes$role[match(caused, dag$nodes$name)] == "reporting"], core_names(dag))
+    if (node$method == "exclude" && length(caused)) {
+      paste("closed only if", record, "is the only reason for", paste(caused, collapse = " and "))
+    } else if (length(told) == 0) {
       ""
     } else if (node$method == "restrict") {
       names <- sub("\\*$", "", records)
@@ -206,10 +213,13 @@ is_excluded <- function(dag, collider) {
 }
 
 # Keep the paths that are the shortest through at least one arrow, ignoring the
-# arrows that are always in the DAG
+# arrows that are always in the DAG and those within the reporting process, which only
+# combine paths that are already listed
 main_paths <- function(dag, paths) {
+  reporting <- dag$nodes$name[dag$nodes$role == "reporting"]
+  ignored <- c(core_edges(dag), which(dag$edges$from %in% reporting & dag$edges$to %in% reporting))
   is_main <- vapply(paths, function(path) {
-    any(vapply(setdiff(path, core_edges(dag)), function(edge) {
+    any(vapply(setdiff(path, ignored), function(edge) {
       through <- vapply(paths, function(other) edge %in% other, logical(1))
       length(path) == min(lengths(paths[through]))
     }, logical(1)))
