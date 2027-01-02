@@ -51,11 +51,37 @@ test_that("reporting factors affect the measured drug and event", {
   expect_match(plot(dag)$x$diagram, "\"Year\" -> \"D*\" [headlabel = \"+\", color = blue, style = dashed]", fixed = TRUE)
 })
 
-test_that("notoriety is a reporting factor that increases both", {
+test_that("notoriety raises suspicion and prompts reports", {
   dag <- pv_dag("D", "E") |> add_notoriety()
-  expect_setequal(arrows(dag, "Notoriety"), c("Notoriety + D*", "Notoriety + E*"))
-  expect_equal(bias_paths(dag)$bias, "positive")
-  expect_true("Media" %in% add_notoriety(pv_dag("D", "E"), "Media")$nodes$name)
+  expect_setequal(arrows(dag, "Notoriety"), c("Notoriety + Suspicion", "Notoriety + Prompted report"))
+  expect_setequal(
+    arrows(dag, "Prompted report"),
+    c("Notoriety + Prompted report", "Prompted report + D*", "Prompted report + E*")
+  )
+
+  # The paths that combine the two are only listed if all = TRUE
+  remaining <- c("D* -> Suspicion <- E*", "D* <- Prompted report -> E*")
+  expect_equal(bias_paths(dag)$path, remaining)
+  expect_equal(bias_paths(dag)$bias, c("positive", "positive"))
+  expect_true("D* -> Suspicion <- Notoriety -> Prompted report -> E*" %in% bias_paths(dag, all = TRUE)$path)
+
+  # Conditioning on it does not remove the bias, and the note is only for the earlier reports
+  expect_equal(bias_paths(condition_on(dag, "Notoriety"))$path, remaining)
+  expect_equal(bias_paths(condition_on(dag, "Notoriety"))$note, c("", ""))
+  before <- bias_paths(exclude(dag, "Notoriety"))
+  expect_equal(before$path, remaining)
+  expect_equal(before$note, paste(
+    "closed only if Notoriety is the only reason for", c("Suspicion", "Prompted report")
+  ))
+
+  # Suspicion is not added again, in any order, unless the name is used for something else
+  expect_equal(add_suspicion(dag), dag)
+  other <- add_variable(pv_dag("D", "E"), "Suspicion")
+  expect_error(add_suspicion(other), "Already in the DAG")
+
+  # It can be added twice, or after suspicion
+  several <- pv_dag("D", "E") |> add_suspicion() |> add_notoriety("Media") |> add_notoriety("Litigation")
+  expect_setequal(several$nodes$name, c("D", "E", "D*", "E*", "Rd", "Re", "Suspicion", "Media", "Prompted report", "Litigation"))
 })
 
 test_that("ascertainment goes from one side to the measurement of the other", {

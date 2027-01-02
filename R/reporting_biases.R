@@ -98,8 +98,24 @@ add_background_dilution <- function(dag, drug, event) {
 #'
 #' A reporting factor makes the drug and the event more, or less, likely to be
 #' recorded, whether or not they occurred. Examples are the calendar year, the
-#' country and the type of reporter. Notoriety, such as media attention to a
-#' possible reaction, increases both.
+#' country and the type of reporter.
+#'
+#' Notoriety, such as media attention to a possible reaction, does not act on the
+#' drug and the event separately, but on the two together, in two ways:
+#' * It raises the suspicion that the drug caused the event, so people who have both
+#'   are more likely to be reported (see [add_suspicion()]).
+#' * It prompts reports that mention both, even if they did not occur or nobody would
+#'   have linked them.
+#'
+#' Both can create or inflate a signal. Stratifying by the attention is not enough, as
+#' the reports made after it are still biased. To describe an analysis of the earlier
+#' reports only, use [exclude()] on the notoriety.
+#'
+#' This differs from Fusaroli et al. (2025) and from [create_dag()] in how the bias is
+#' drawn, not in how to address it: the advice is still to use the earlier reports.
+#' There, notoriety is a common cause of the two records, as in
+#' `add_reporting_factor()`, and that DAG alone would suggest that the later reports
+#' can be used too, if analysed separately. Here, the DAG agrees with the advice.
 #'
 #' The reports themselves can also create the attention, when an excess is noticed.
 #' This cannot be drawn, as it would be a cycle. The reports that raised the
@@ -111,7 +127,12 @@ add_background_dilution <- function(dag, drug, event) {
 #' @param drug,event Character. The signs of the arrows from the factor to the
 #'   measured drug and to the measured event: "+", "-", "?" or "".
 #'
-#' @return The DAG with the new variables and their arrows.
+#' @return The DAG with the new variables and their arrows. `add_notoriety()` also adds
+#'   "Suspicion" and "Prompted report", unless they are already in the DAG.
+#' @references Fusaroli M, Mitchell J, Rudolph A, Rocca E, Fusaroli R. Causal
+#'   Inference Tools for Pharmacovigilance: Using Causal Graphs to Identify and
+#'   Address Biases in Disproportionality Analysis. Drug Safety.
+#'   \doi{10.1007/s40264-025-01628-4}
 #' @export
 #'
 #' @examples
@@ -127,7 +148,15 @@ add_reporting_factor <- function(dag, name, drug = "", event = "") {
 #' @rdname add_reporting_factor
 #' @export
 add_notoriety <- function(dag, name = "Notoriety") {
-  add_reporting_factor(dag, name, drug = "+", event = "+")
+  dag <- add_variable(dag, name, role = "reporting")
+  if (!"Suspicion" %in% dag$nodes$name) {
+    dag <- add_suspicion(dag)
+  }
+  if (!"Prompted report" %in% dag$nodes$name) {
+    dag <- add_reporting_factor(dag, "Prompted report", drug = "+", event = "+")
+  }
+  dag <- add_arrow(dag, name, "Suspicion", sign = "+")
+  add_arrow(dag, name, "Prompted report", sign = "+")
 }
 
 #' Add ascertainment bias
@@ -176,7 +205,8 @@ add_ascertainment <- function(dag, caused_by = c("drug", "event"),
 #'
 #' This is a collider where both causes are needed (see [add_collider()]). It is
 #' not part of every DAG because reports also list drugs and events that nobody
-#' linked to each other.
+#' linked to each other. [add_notoriety()] already includes it: if the DAG already has
+#' this suspicion, it is not added again.
 #'
 #' @param dag A DAG created with [pv_dag()].
 #' @param name Character. The name of the new variable.
@@ -189,6 +219,10 @@ add_ascertainment <- function(dag, caused_by = c("drug", "event"),
 #'   add_suspicion()
 #' bias_paths(dag)
 add_suspicion <- function(dag, name = "Suspicion") {
+  existing <- dag$nodes[dag$nodes$name %in% name, ]
+  if (nrow(existing) && existing$role == "reporting" && existing$selected_when == "both") {
+    return(dag)
+  }
   dag <- add_variable(dag, name, role = "reporting", conditioned = TRUE, selected_when = "both")
   add_arrow(dag, paste0(c(dag$drug, dag$event), "*"), name, sign = "+")
 }

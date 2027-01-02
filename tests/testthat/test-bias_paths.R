@@ -121,7 +121,7 @@ test_that("directions match the exact odds ratios when the drug has no effect", 
   }
   for (dag in dags) {
     for (chances in list(c(0.1, 0.9), c(0.3, 0.4), c(0.001, 0.02))) {
-      expect_equal(directions(dag), if (exact_odds_ratio(dag, chances) > 1) "positive" else "negative")
+      expect_equal(unique(directions(dag)), if (exact_odds_ratio(dag, chances) > 1) "positive" else "negative")
     }
   }
 })
@@ -142,6 +142,15 @@ test_that("excluding a collider where either cause is enough has an unclear dire
   expect_gt(odds_ratio(1 - as_good_as_both), 1)
   expect_equal(odds_ratio(1 - separate), 1)
   expect_lt(odds_ratio(1 - added), 1)
+})
+
+test_that("only the reports from before the attention can be free from notoriety bias", {
+  dag <- add_notoriety(no_effect)
+  expect_gt(exact_odds_ratio(condition_on(dag, "Notoriety")), 1)
+  # As in the note: no report is prompted without it
+  own <- list("Prompted report" = c(0, 0.9))
+  expect_equal(exact_odds_ratio(exclude(dag, "Notoriety"), own = own), 1)
+  expect_gt(exact_odds_ratio(condition_on(dag, "Notoriety"), own = own), 1)
 })
 
 test_that("a record removes confounding only under the conditions in the note", {

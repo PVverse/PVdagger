@@ -10,7 +10,8 @@ bias_paths(dag, all = FALSE)
 \item{dag}{A DAG created with \code{\link[=pv_dag]{pv_dag()}}.}
 
 \item{all}{Logical. By default, a path is listed only if it is the shortest one
-through at least one of its arrows. If \code{TRUE}, all of them are listed,
+through at least one of its arrows, other than those between two variables of the
+reporting process, such as from notoriety to suspicion. If \code{TRUE}, all of them are listed,
 including those only open in strict d-separation.}
 }
 \value{

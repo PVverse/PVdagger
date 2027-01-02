@@ -34,7 +34,11 @@ what different analyses could do about them.
 
 * Add how reports are made and recorded with `add_measurement()`,
   `add_reporting_factor()`, `add_notoriety()`, `add_ascertainment()`,
-  `add_suspicion()` and `add_misrecorded_indication()`.
+  `add_suspicion()` and `add_misrecorded_indication()`. In `add_notoriety()`,
+  attention acts on the drug and the event together, through suspicion and prompted
+  reports. The paper and `create_dag()` draw it as a common cause of the two records.
+  The advice is the same, to use the reports from before the attention, but the new
+  DAG agrees with it better.
 
 * Add biases from the other reports in the database with
   `add_drug_competition()`, `add_event_competition()` and

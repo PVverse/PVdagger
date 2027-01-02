@@ -27,7 +27,8 @@ is negative and can hide a signal, although \code{\link[=bias_paths]{bias_paths(
 
 This is a collider where both causes are needed (see \code{\link[=add_collider]{add_collider()}}). It is
 not part of every DAG because reports also list drugs and events that nobody
-linked to each other.
+linked to each other. \code{\link[=add_notoriety]{add_notoriety()}} already includes it: if the DAG already has
+this suspicion, it is not added again.
 }
 \examples{
 dag <- pv_dag("Drug A", "Bleeding") |>
